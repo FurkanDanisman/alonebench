@@ -1,0 +1,269 @@
+% References for the AloneBench website. Cited in site/index.html as [@key]; scripts/build_site.py
+% renders the in-text citations and the reference list from this file.
+
+% ---------------- software ----------------
+@book{python,
+  author    = {Van Rossum, Guido and Drake, Fred L.},
+  title     = {{Python 3} Reference Manual},
+  publisher = {CreateSpace},
+  address   = {Scotts Valley, CA},
+  year      = {2009}
+}
+
+@article{numpy,
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and others},
+  title   = {Array Programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  number  = {7825},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+
+@inproceedings{pandas,
+  author    = {McKinney, Wes},
+  title     = {Data Structures for Statistical Computing in {Python}},
+  booktitle = {Proceedings of the 9th {Python} in Science Conference},
+  pages     = {56--61},
+  year      = {2010},
+  doi       = {10.25080/Majora-92bf1922-00a}
+}
+
+@article{matplotlib,
+  author  = {Hunter, John D.},
+  title   = {{Matplotlib}: A {2D} Graphics Environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55}
+}
+
+@misc{httpx,
+  author = {Christie, Tom},
+  title  = {{HTTPX}: A Next-Generation {HTTP} Client for {Python}},
+  year   = {2026},
+  note   = {Version 0.29.0},
+  url    = {https://www.python-httpx.org}
+}
+
+@misc{tabulate,
+  author = {Astanin, Sergey},
+  title  = {{tabulate}: Pretty-Print Tabular Data in {Python}},
+  year   = {2026},
+  note   = {Version 0.10.0},
+  url    = {https://github.com/astanin/python-tabulate}
+}
+
+@misc{playwright,
+  author = {{Microsoft}},
+  title  = {{Playwright} for {Python}},
+  year   = {2026},
+  note   = {Version 1.65.3},
+  url    = {https://playwright.dev/python/}
+}
+
+@misc{imageioffmpeg,
+  author = {{imageio contributors}},
+  title  = {{imageio-ffmpeg}: {FFmpeg} Wrapper for {Python}},
+  year   = {2026},
+  url    = {https://github.com/imageio/imageio-ffmpeg}
+}
+
+@misc{ffmpeg,
+  author = {{FFmpeg Developers}},
+  title  = {{FFmpeg}},
+  year   = {2026},
+  url    = {https://ffmpeg.org}
+}
+
+@misc{uv,
+  author = {{Astral}},
+  title  = {{uv}: An Extremely Fast {Python} Package and Project Manager},
+  year   = {2026},
+  url    = {https://github.com/astral-sh/uv}
+}
+
+@misc{chartjs,
+  author = {{Chart.js contributors}},
+  title  = {{Chart.js}: Simple yet Flexible {JavaScript} Charting},
+  year   = {2023},
+  note   = {Version 4.4.1},
+  url    = {https://www.chartjs.org}
+}
+
+@misc{pyodide,
+  author = {{The Pyodide development team}},
+  title  = {{Pyodide}: {Python} in the Browser with {WebAssembly}},
+  year   = {2024},
+  note   = {Version 0.26.4},
+  url    = {https://pyodide.org}
+}
+
+@misc{lobeicons,
+  author = {{LobeHub}},
+  title  = {{Lobe Icons}: {AI} and {LLM} Brand Logos},
+  year   = {2026},
+  note   = {MIT License},
+  url    = {https://github.com/lobehub/lobe-icons}
+}
+
+@misc{googlefonts,
+  author = {{Google}},
+  title  = {{Google Fonts}: {Fraunces}, {Inter} and {JetBrains Mono}},
+  year   = {2026},
+  note   = {SIL Open Font License},
+  url    = {https://fonts.google.com}
+}
+
+@misc{openrouter,
+  author = {{OpenRouter}},
+  title  = {{OpenRouter}: A Unified Interface for {LLMs}},
+  year   = {2026},
+  url    = {https://openrouter.ai}
+}
+
+@misc{claudecode,
+  author = {{Anthropic}},
+  title  = {{Claude Code}},
+  year   = {2026},
+  note   = {Agentic coding tool; model Claude Opus 5.5},
+  url    = {https://claude.com/claude-code}
+}
+
+% ---------------- statistics ----------------
+@article{kaplan1958,
+  author  = {Kaplan, Edward L. and Meier, Paul},
+  title   = {Nonparametric Estimation from Incomplete Observations},
+  journal = {Journal of the American Statistical Association},
+  volume  = {53},
+  number  = {282},
+  pages   = {457--481},
+  year    = {1958},
+  doi     = {10.1080/01621459.1958.10501452}
+}
+
+@article{royston2013,
+  author  = {Royston, Patrick and Parmar, Mahesh K. B.},
+  title   = {Restricted Mean Survival Time: An Alternative to the Hazard Ratio for the Design and Analysis of Randomized Trials with a Time-to-Event Outcome},
+  journal = {BMC Medical Research Methodology},
+  volume  = {13},
+  pages   = {152},
+  year    = {2013},
+  doi     = {10.1186/1471-2288-13-152}
+}
+
+@article{efron1979,
+  author  = {Efron, Bradley},
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  journal = {The Annals of Statistics},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  year    = {1979},
+  doi     = {10.1214/aos/1176344552}
+}
+
+% ---------------- benchmarks and agents ----------------
+@inproceedings{reuel2024,
+  author    = {Reuel, Anka and Hardy, Amelia and Smith, Chandler and Lamparth, Max and Hardy, Malcolm and Kochenderfer, Mykel J.},
+  title     = {{BetterBench}: Assessing {AI} Benchmarks, Uncovering Issues, and Establishing Best Practices},
+  booktitle = {Advances in Neural Information Processing Systems: Datasets and Benchmarks Track},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2411.12990}
+}
+
+@misc{backlund2025,
+  author = {Backlund, Axel and Petersson, Lukas},
+  title  = {{Vending-Bench}: A Benchmark for Long-Term Coherence of Autonomous Agents},
+  year   = {2025},
+  note   = {arXiv:2502.15840},
+  url    = {https://arxiv.org/abs/2502.15840}
+}
+
+@misc{vendingbench2,
+  author = {{Andon Labs}},
+  title  = {{Vending-Bench 2}},
+  year   = {2025},
+  url    = {https://andonlabs.com/evals/vending-bench-2}
+}
+
+@misc{cote2018,
+  author = {C{\^o}t{\'e}, Marc-Alexandre and K{\'a}d{\'a}r, {\'A}kos and Yuan, Xingdi and others},
+  title  = {{TextWorld}: A Learning Environment for Text-Based Games},
+  year   = {2018},
+  note   = {arXiv:1806.11532},
+  url    = {https://arxiv.org/abs/1806.11532}
+}
+
+@inproceedings{hausknecht2020,
+  author    = {Hausknecht, Matthew and Ammanabrolu, Prithviraj and C{\^o}t{\'e}, Marc-Alexandre and Yuan, Xingdi},
+  title     = {Interactive Fiction Games: A Colossal Adventure},
+  booktitle = {Proceedings of the {AAAI} Conference on Artificial Intelligence},
+  volume    = {34},
+  number    = {05},
+  pages     = {7903--7910},
+  year      = {2020},
+  doi       = {10.1609/aaai.v34i05.6297}
+}
+
+@inproceedings{hafner2022,
+  author    = {Hafner, Danijar},
+  title     = {Benchmarking the Spectrum of Agent Capabilities},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022},
+  url       = {https://arxiv.org/abs/2109.06780}
+}
+
+@inproceedings{wu2024smartplay,
+  author    = {Wu, Yue and Tang, Xuan and Mitchell, Tom M. and Li, Yuanzhi},
+  title     = {{SmartPlay}: A Benchmark for {LLMs} as Intelligent Agents},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2310.01557}
+}
+
+@inproceedings{liu2024agentbench,
+  author    = {Liu, Xiao and Yu, Hao and Zhang, Hanchen and others},
+  title     = {{AgentBench}: Evaluating {LLMs} as Agents},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2308.03688}
+}
+
+@inproceedings{paglieri2025balrog,
+  author    = {Paglieri, Davide and Cupia{\l}, Bart{\l}omiej and Coward, Samuel and others},
+  title     = {{BALROG}: Benchmarking Agentic {LLM} and {VLM} Reasoning on Games},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2411.13543}
+}
+
+% ---------------- the world model ----------------
+@article{lepparanta1993,
+  author  = {Lepp{\"a}ranta, Matti},
+  title   = {A Review of Analytical Models of Sea-Ice Growth},
+  journal = {Atmosphere-Ocean},
+  volume  = {31},
+  number  = {1},
+  pages   = {123--138},
+  year    = {1993},
+  doi     = {10.1080/07055900.1993.9649465}
+}
+
+@misc{eccc,
+  author = {{Environment and Climate Change Canada}},
+  title  = {Canadian Climate Normals: {Kapuskasing}, {Ontario}},
+  year   = {2024},
+  url    = {https://climate.weather.gc.ca/climate_normals/}
+}
+
+@misc{alone,
+  author = {{History}},
+  title  = {Alone},
+  year   = {2015},
+  note   = {Television series},
+  url    = {https://www.history.com/shows/alone}
+}

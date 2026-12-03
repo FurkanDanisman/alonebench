@@ -50,7 +50,12 @@ def describe_body(s: State) -> list[str]:
         "Thirst: "
         + _band(
             s.hydration,
-            [(70, "fine"), (45, "thirsty"), (25, "very thirsty, headache"), (0, "severely dehydrated: dizzy, dark urine, cracked lips")],
+            [
+                (70, "fine"),
+                (45, "thirsty"),
+                (25, "very thirsty, headache"),
+                (0, "severely dehydrated: dizzy, dark urine, cracked lips"),
+            ],
         )
     )
     out.append(
@@ -71,12 +76,30 @@ def describe_body(s: State) -> list[str]:
         "Warmth: "
         + _band(
             s.warmth,
-            [(80, "warm enough"), (60, "chilled"), (40, "shivering hard"), (20, "uncontrollable shivering, clumsy hands"), (0, "strangely warm, drowsy and confused")],
+            [
+                (80, "warm enough"),
+                (60, "chilled"),
+                (40, "shivering hard"),
+                (20, "uncontrollable shivering, clumsy hands"),
+                (0, "strangely warm, drowsy and confused"),
+            ],
         )
     )
-    out.append("Energy: " + _band(100 - s.fatigue, [(70, "rested"), (45, "tired"), (25, "very tired"), (0, "exhausted")]))
     out.append(
-        "Overall health: " + _band(s.health, [(85, "good"), (65, "some aches"), (45, "unwell"), (25, "poor, feverish and weak"), (0, "very poor, close to collapse")])
+        "Energy: " + _band(100 - s.fatigue, [(70, "rested"), (45, "tired"), (25, "very tired"), (0, "exhausted")])
+    )
+    out.append(
+        "Overall health: "
+        + _band(
+            s.health,
+            [
+                (85, "good"),
+                (65, "some aches"),
+                (45, "unwell"),
+                (25, "poor, feverish and weak"),
+                (0, "very poor, close to collapse"),
+            ],
+        )
     )
     symptoms = []
     for w in s.wounds:
@@ -96,7 +119,7 @@ def describe_body(s: State) -> list[str]:
     if s.sprain_days > 0:
         symptoms.append("a badly sprained ankle")
     if s.fracture_days > 0:
-        symptoms.append(f"a broken lower leg (splinted; weeks from walking)")
+        symptoms.append("a broken lower leg (splinted; weeks from walking)")
     if s.vitc_days > 60:
         symptoms.append("bleeding gums and aching joints")
     elif s.vitc_days > 40:
@@ -139,7 +162,10 @@ SHELTER_DESC = [
 def describe_camp(s: State, w: World) -> list[str]:
     t = w.temp[s.day]
     burn = burn_rate(t)
-    out = [f"Shelter: {SHELTER_DESC[s.shelter]}" + (" (with a barrel stove)" if "stove" in s.finds and s.shelter >= 2 else "")]
+    out = [
+        f"Shelter: {SHELTER_DESC[s.shelter]}"
+        + (" (with a barrel stove)" if "stove" in s.finds and s.shelter >= 2 else "")
+    ]
     out.append("Fire: " + ("burning" if s.fire else "out"))
     out.append(f"Firewood: {s.wood:.0f} armloads (in this weather a fire uses about {burn:g} per day)")
     fresh = f"{s.food_fresh:,.0f} kcal fresh" + (" (frozen, keeps)" if t <= 2 else " (spoils within days)")
@@ -164,7 +190,12 @@ def describe_camp(s: State, w: World) -> list[str]:
     out.append("Kit: " + ", ".join(kit))
     places = [f for f in s.finds if f in ("fishing_spot", "berry_patch", "birch_stand", "cabin")]
     if places:
-        names = {"fishing_spot": "a good fishing creek mouth", "berry_patch": "a big blueberry burn", "birch_stand": "a dead birch stand", "cabin": "an old trapper's cabin"}
+        names = {
+            "fishing_spot": "a good fishing creek mouth",
+            "berry_patch": "a big blueberry burn",
+            "birch_stand": "a dead birch stand",
+            "cabin": "an old trapper's cabin",
+        }
         out.append("Places you know: " + ", ".join(names[p] for p in places))
     return out
 

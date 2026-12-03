@@ -1,6 +1,6 @@
 """Play AloneBench yourself in the terminal (human baseline). Saves your run to results/runs/human__<name>/.
 
-    uv run python scripts/play.py --seed 1000 --name furkan
+uv run python scripts/play.py --seed 1000 --name furkan
 """
 
 import argparse
@@ -29,8 +29,23 @@ while not g.done:
             journal = input("Journal: ").strip()
     rec = g.step(LETTERS.index(c))
     print("\n>>> " + rec["outcome"] + (" " + " ".join(rec["notes"]) if rec["notes"] else ""))
-print(f"\nYou survived {g.days_survived} days." + (f" Cause of death: {g.s.cause}." if g.s.cause else " You made it through the year!"))
+print(
+    f"\nYou survived {g.days_survived} days."
+    + (f" Cause of death: {g.s.cause}." if g.s.cause else " You made it through the year!")
+)
 out = ROOT / "results" / "runs" / f"human__{a.name}" / f"seed{a.seed}.json"
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text(json.dumps({"agent": f"Human ({a.name})", "model": f"human/{a.name}", "seed": a.seed, "days_survived": g.days_survived,
-                           "survived_year": g.s.alive, "cause": g.s.cause, "n_turns": len(g.history), "turns": g.history}))
+out.write_text(
+    json.dumps(
+        {
+            "agent": f"Human ({a.name})",
+            "model": f"human/{a.name}",
+            "seed": a.seed,
+            "days_survived": g.days_survived,
+            "survived_year": g.s.alive,
+            "cause": g.s.cause,
+            "n_turns": len(g.history),
+            "turns": g.history,
+        }
+    )
+)

@@ -47,8 +47,11 @@ def serve(directory: Path) -> tuple[_Server, int]:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Record the AloneBench race trailer.")
     ap.add_argument("--seed", type=int, default=1005)
-    ap.add_argument("--agents", default="baseline__random,baseline__heuristic,baseline__oracle",
-                    help="comma-separated agent dirs under results/runs (max 4)")
+    ap.add_argument(
+        "--agents",
+        default="baseline__random,baseline__heuristic,baseline__oracle",
+        help="comma-separated agent dirs under results/runs (max 4)",
+    )
     ap.add_argument("--speed", default="auto", help="'auto' (trailer pacing) or a number like 16")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--width", type=int, default=1280)
@@ -65,8 +68,10 @@ def main() -> None:
     media.mkdir(parents=True, exist_ok=True)
 
     srv, port = serve(REPLAY)
-    url = (f"http://127.0.0.1:{port}/index.html?mode=race&seed={args.seed}&agents={args.agents}"
-           f"&speed={args.speed}&autoplay=1&video=1&manual=1")
+    url = (
+        f"http://127.0.0.1:{port}/index.html?mode=race&seed={args.seed}&agents={args.agents}"
+        f"&speed={args.speed}&autoplay=1&video=1&manual=1"
+    )
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     dt_ms = 1000.0 / args.fps
     with sync_playwright() as p:
@@ -102,9 +107,31 @@ def main() -> None:
         shots["shot_final"] = total - 0.6
         shot_frames = {int(t * args.fps): name for name, t in shots.items() if 0 <= t < total}
 
-        cmd = [ffmpeg, "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(args.fps), "-c:v", "mjpeg",
-               "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", str(args.crf),
-               "-movflags", "+faststart", str(out)]
+        cmd = [
+            ffmpeg,
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "image2pipe",
+            "-framerate",
+            str(args.fps),
+            "-c:v",
+            "mjpeg",
+            "-i",
+            "-",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-preset",
+            "medium",
+            "-crf",
+            str(args.crf),
+            "-movflags",
+            "+faststart",
+            str(out),
+        ]
         enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         t_start = time.time()
         grab = "(ms) => { TB_step(ms); return document.getElementById('stage').toDataURL('image/jpeg', 0.93); }"

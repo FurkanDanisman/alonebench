@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from analyze import ACCEPTABLE, bootstrap_ci, kaplan_meier, load_runs  # noqa: E402
 
 from alonebench.policies import heuristic_policy  # noqa: E402
@@ -34,9 +35,35 @@ PROVIDERS = {
     "meta": "Meta",
     "mistralai": "Mistral",
     "xiaomi": "Xiaomi",
+    "minimax": "MiniMax",
+    "meta-llama": "Meta",
     "baseline": "Baseline",
     "human": "Human",
 }
+
+
+def icon_for(model: str) -> str:
+    """Icon file (site/icons/<name>.svg) for a model id."""
+    m = model.lower()
+    for key, icon in [
+        ("baseline/random", "random"),
+        ("baseline/heuristic", "heuristic"),
+        ("baseline/oracle", "oracle"),
+        ("gemma", "gemma"),
+        ("gemini", "gemini"),
+        ("anthropic", "anthropic"),
+        ("openai", "openai"),
+        ("meta", "meta"),
+        ("qwen", "qwen"),
+        ("z-ai", "zai"),
+        ("deepseek", "deepseek"),
+        ("mistral", "mistral"),
+        ("xiaomi", "xiaomi"),
+        ("minimax", "minimax"),
+    ]:
+        if key in m:
+            return icon
+    return ""
 
 
 def agent_rows(df, turns):
@@ -75,6 +102,8 @@ def agent_rows(df, turns):
                 "invalid": int(g.invalid.sum()),
                 "emergency_correct": ev_ok / ev_n if ev_n else None,
                 "km": kaplan_meier(days, g.died.tolist()),
+                "icon": icon_for(model),
+                "per_run": [[int(r.seed), int(r.days), r.cause] for r in g.sort_values("seed").itertuples()],
             }
         )
     rows.sort(key=lambda r: -r["mean"])
@@ -146,8 +175,26 @@ def example_prompts():
     day1 = render_user_prompt(g, "")
     while g.s.day < 130 and not g.done:
         g.step(heuristic_policy(g))
-    winter = render_user_prompt(g, "Shelter done. Keep 10+ days of wood. Check snares every 3 days. Only fish the ice once it booms.")
+    winter = render_user_prompt(
+        g, "Shelter done. Keep 10+ days of wood. Check snares every 3 days. Only fish the ice once it booms."
+    )
     return {"system": SYSTEM_PROMPT, "day1": day1, "winter": winter}
+
+
+def season():
+    """Average weather over the official seeds, for the forest-trail figure's backdrop."""
+    from alonebench.env import EVAL_SEEDS
+    from alonebench.world import make_world
+
+    ws = [make_world(sd) for sd in EVAL_SEEDS]
+    n = min(len(w.temp) for w in ws)
+    avg = lambda xs: round(sum(xs) / len(xs), 1)
+    return {
+        "temp": [avg([w.temp[d] for w in ws]) for d in range(n)],
+        "tmin": [min(w.temp[d] for w in ws) for d in range(n)],
+        "snow": [avg([w.snow_cm[d] for w in ws]) for d in range(n)],
+        "ice": [avg([w.ice_cm[d] for w in ws]) for d in range(n)],
+    }
 
 
 def _clean(x):
@@ -181,15 +228,27 @@ def spotlight(df):
         for r in sorted(runs, key=lambda r: r["seed"]):
             same = df[df.seed == r["seed"]]
             llm = same[same.kind == "llm"]
-            base = {g.model.iloc[0].split("/")[1]: int(g.days.iloc[0]) for _, g in same[same.kind == "baseline"].groupby("agent")}
-            out.append({
-                "agent": agent, "model": r["model"], "seed": r["seed"], "days": r["days_survived"],
-                "cause": r["cause"] or "survived", "cost": r.get("cost_usd", 0.0), "invalid": r.get("invalid_replies", 0),
-                "llm_mean_same_seed": float(llm.days.mean()) if len(llm) else None,
-                "llm_best_same_seed": int(llm.days.max()) if len(llm) else None,
-                "llm_rank_same_seed": int((llm.days > r["days_survived"]).sum()) + 1 if len(llm) else None,
-                "n_llm_same_seed": int(len(llm)), "baselines": base,
-            })
+            base = {
+                g.model.iloc[0].split("/")[1]: int(g.days.iloc[0])
+                for _, g in same[same.kind == "baseline"].groupby("agent")
+            }
+            out.append(
+                {
+                    "agent": agent,
+                    "model": r["model"],
+                    "icon": icon_for(r["model"]),
+                    "seed": r["seed"],
+                    "days": r["days_survived"],
+                    "cause": r["cause"] or "survived",
+                    "cost": r.get("cost_usd", 0.0),
+                    "invalid": r.get("invalid_replies", 0),
+                    "llm_mean_same_seed": float(llm.days.mean()) if len(llm) else None,
+                    "llm_best_same_seed": int(llm.days.max()) if len(llm) else None,
+                    "llm_rank_same_seed": int((llm.days > r["days_survived"]).sum()) + 1 if len(llm) else None,
+                    "n_llm_same_seed": int(len(llm)),
+                    "baselines": base,
+                }
+            )
     return out
 
 
@@ -206,12 +265,18 @@ def main():
         "has_llm_runs": bool((df.kind == "llm").any()),
         "total_cost": float(df.cost.sum()),
         "spotlight": spotlight(df),
+        "season": season(),
     }
     if DOCS.exists():
         shutil.rmtree(DOCS)
     shutil.copytree(ROOT / "site", DOCS)
     if (ROOT / "replay").exists():
         shutil.copytree(ROOT / "replay", DOCS / "replay")
+    from bib import parse
+    from bib import render as render_bib
+
+    page = DOCS / "index.html"
+    page.write_text(render_bib(page.read_text(), parse(ROOT / "references.bib")))
     (DOCS / "data.json").write_text(json.dumps(_clean(data), allow_nan=False))
     (DOCS / ".nojekyll").write_text("")
     print(f"Built docs/ with {len(rows)} agents, {len(df)} runs.")

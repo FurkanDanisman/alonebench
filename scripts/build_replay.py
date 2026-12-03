@@ -31,19 +31,63 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 TURN_FIELDS = [
-    "day", "temp", "precip", "storm", "snow", "ice", "kind", "sit", "intro",
-    "optText", "optId", "choice", "outcome", "notes", "alive", "cause", "state", "reason",
+    "day",
+    "temp",
+    "precip",
+    "storm",
+    "snow",
+    "ice",
+    "kind",
+    "sit",
+    "intro",
+    "optText",
+    "optId",
+    "choice",
+    "outcome",
+    "notes",
+    "alive",
+    "cause",
+    "state",
+    "reason",
 ]
 STATE_FIELDS = [
-    "hydration", "nutrition", "warmth", "fatigue", "health", "wet", "shelter", "fire",
-    "wood", "food_fresh", "food_preserved", "snares", "skins", "clothing", "cordage",
-    "lighter", "hooks", "cache", "snowshoes", "finds", "conditions",
+    "hydration",
+    "nutrition",
+    "warmth",
+    "fatigue",
+    "health",
+    "wet",
+    "shelter",
+    "fire",
+    "wood",
+    "food_fresh",
+    "food_preserved",
+    "snares",
+    "skins",
+    "clothing",
+    "cordage",
+    "lighter",
+    "hooks",
+    "cache",
+    "snowshoes",
+    "finds",
+    "conditions",
 ]
 PRECIP = {"none": 0, "light": 1, "heavy": 2}
 STORMS = [None, "blizzard", "cold_snap", "thunderstorm", "gale", "heatwave"]
 FINDS = ["fishing_spot", "berry_patch", "birch_stand", "cabin", "stove"]
-CONDITIONS = ["wound", "infection", "sepsis", "giardia", "sprain", "fracture",
-              "food_poisoning", "amatoxin", "scurvy", "frostbite"]
+CONDITIONS = [
+    "wound",
+    "infection",
+    "sepsis",
+    "giardia",
+    "sprain",
+    "fracture",
+    "food_poisoning",
+    "amatoxin",
+    "scurvy",
+    "frostbite",
+]
 REASON_MAX = 200
 # simulator modules copied for the in-browser Play mode (Pyodide); llm.py is not needed (imports httpx)
 PY_MODULES = ["__init__", "world", "state", "sim", "text", "policies"]
@@ -186,12 +230,14 @@ def main() -> None:
             }
         if meta is None:
             continue
-        agents.append({
-            "key": adir.name,
-            "name": meta.get("agent") or adir.name,
-            "model": meta.get("model") or adir.name,
-            "kind": "baseline" if adir.name.startswith("baseline__") else "llm",
-        })
+        agents.append(
+            {
+                "key": adir.name,
+                "name": meta.get("agent") or adir.name,
+                "model": meta.get("model") or adir.name,
+                "kind": "baseline" if adir.name.startswith("baseline__") else "llm",
+            }
+        )
 
     # LLMs first (alphabetical), then baselines in a fixed, meaningful order.
     border = {"baseline__random": 0, "baseline__heuristic": 1, "baseline__oracle": 2}

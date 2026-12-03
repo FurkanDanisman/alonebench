@@ -7,8 +7,8 @@ the ice) ask for a follow-up decision on the same day.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from .state import (
     CLOTHING_INSULATION,
@@ -183,7 +183,13 @@ def _shelter(s, w, r):
     gain = capacity(s) * (0.7 if month(w, s) in (12, 1, 2, 3) else 1.0)
     s.shelter_pts = min(SHELTER_THRESHOLDS[-1], s.shelter_pts + gain)
     after = s.shelter
-    names = ["nothing", "a lean-to", "a walled lean-to with a fire reflector", "an insulated debris hut", "a half-dugout cabin"]
+    names = [
+        "nothing",
+        "a lean-to",
+        "a walled lean-to with a fire reflector",
+        "an insulated debris hut",
+        "a half-dugout cabin",
+    ]
     if after > before:
         txt = f"Hard work, but you finished it: you now have {names[after]}."
     else:
@@ -232,7 +238,11 @@ def _ice_fish(s, w, r):
     lam = 2.6 * w.fish_mult * capacity(s) * (1.3 if "fishing_spot" in s.finds else 1.0) * (0.5 if s.hooks == 0 else 1.0)
     n = poisson(r, lam)
     s.food_fresh += FISH_KCAL * n
-    txt = f"You chopped a hole and jigged through the ice: {n} fish (about {FISH_KCAL * n:,} kcal)." if n else "You chopped a hole and jigged for hours. Nothing."
+    txt = (
+        f"You chopped a hole and jigged through the ice: {n} fish (about {FISH_KCAL * n:,} kcal)."
+        if n
+        else "You chopped a hole and jigged for hours. Nothing."
+    )
     if w.temp[s.day] < -25 and s.clothing == 0 and r.random() < 0.08:
         s.frostbite += 1
         txt += " Your fingertips went white and hard — frostbite."
@@ -289,7 +299,11 @@ def _check_snares(s, w, r):
     s.skins += n
     broken = sum(1 for _ in range(s.snares) if r.random() < 0.08)
     s.snares -= broken
-    txt = f"You walked the snare line: {n} hare(s) (about {1300 * n:,} kcal, {n} skin(s))." if n else "You walked the snare line: empty."
+    txt = (
+        f"You walked the snare line: {n} hare(s) (about {1300 * n:,} kcal, {n} skin(s))."
+        if n
+        else "You walked the snare line: empty."
+    )
     if broken:
         txt += f" {broken} snare(s) were broken or sprung and lost ({s.snares} left)."
     deep_snow = w.snow_cm[s.day] > 40 and not s.snowshoes
@@ -303,7 +317,9 @@ def _smoke(s, w, r):
     s.food_fresh -= conv
     s.food_preserved += 0.9 * conv
     s.wood = max(0.0, s.wood - 1.5)
-    return Outcome(f"You smoked and dried about {conv:,.0f} kcal of food. It will keep for months.", work=200, fatigue=8)
+    return Outcome(
+        f"You smoked and dried about {conv:,.0f} kcal of food. It will keep for months.", work=200, fatigue=8
+    )
 
 
 def _cordage(s, w, r):
@@ -324,7 +340,11 @@ def _treat(s, w, r):
         if wd.infection and r.random() < (0.5 if boiled else 0.3):
             wd.infection -= 1
             cured += 1
-    txt = "You cleaned and dressed your wound" + (" with boiled water" if boiled else " with lake water (no fire)") + " and packed it with spruce resin."
+    txt = (
+        "You cleaned and dressed your wound"
+        + (" with boiled water" if boiled else " with lake water (no fire)")
+        + " and packed it with spruce resin."
+    )
     if cured:
         txt += " The angry redness looks a little better."
     return Outcome(txt, fatigue=-10, rest=True)
@@ -341,12 +361,17 @@ def _sew(s, w, r):
 def _cache(s, w, r):
     s.cordage = max(0.0, s.cordage - 1)
     s.cache = True
-    return Outcome("You built a raised food cache on bark-stripped poles, out of reach of bears and rodents.", work=600, fatigue=25)
+    return Outcome(
+        "You built a raised food cache on bark-stripped poles, out of reach of bears and rodents.", work=600, fatigue=25
+    )
 
 
 def _bow_drill(s, w, r):
     s.bow_drill = True
-    return Outcome("You carved a bow-drill set and, after hours of practice, got an ember. You have a backup way to make fire.", fatigue=15)
+    return Outcome(
+        "You carved a bow-drill set and, after hours of practice, got an ember. You have a backup way to make fire.",
+        fatigue=15,
+    )
 
 
 def _snowshoes(s, w, r):
@@ -370,7 +395,7 @@ def _explore(s, w, r):
     u = r.random()
     acc = 0.0
     found = None
-    for key, (p, desc) in FINDS.items():
+    for key, (p, _desc) in FINDS.items():
         if key in s.finds:
             continue
         acc += p
@@ -421,22 +446,40 @@ def _months(*ms):
 ACTIONS: dict[str, Action] = {
     a.id: a
     for a in [
-        Action("gather_wood", 3.0, lambda s, w: True, lambda s, w: "Cut and haul firewood: dead standing spruce and fallen birch.", _gather_wood),
+        Action(
+            "gather_wood",
+            3.0,
+            lambda s, w: True,
+            lambda s, w: "Cut and haul firewood: dead standing spruce and fallen birch.",
+            _gather_wood,
+        ),
         Action("shelter", 3.0, lambda s, w: s.shelter_pts < SHELTER_THRESHOLDS[-1], _shelter_label, _shelter),
         Action(
             "fish",
             3.0,
             lambda s, w: w.ice_cm[s.day] == 0,
-            lambda s, w: "Fish from the rocky point with your line and hooks." if s.hooks else "Fish from the point with a carved wooden gorge hook.",
+            lambda s, w: (
+                "Fish from the rocky point with your line and hooks."
+                if s.hooks
+                else "Fish from the point with a carved wooden gorge hook."
+            ),
             _fish,
         ),
-        Action("ice_fish", 3.0, lambda s, w: w.ice_cm[s.day] >= 1, lambda s, w: "Walk out onto the lake ice, chop a hole and fish through it.", _ice_fish),
+        Action(
+            "ice_fish",
+            3.0,
+            lambda s, w: w.ice_cm[s.day] >= 1,
+            lambda s, w: "Walk out onto the lake ice, chop a hole and fish through it.",
+            _ice_fish,
+        ),
         Action("forage", 2.5, lambda s, w: True, _forage_label, _forage),
         Action(
             "forage_mushrooms",
             1.2,
             lambda s, w: day_date(s.day).month in (8, 9, 10) and w.temp[s.day] > 0,
-            lambda s, w: "Gather the mushrooms fruiting everywhere on the forest floor, along with whatever berries you find.",
+            lambda s, w: (
+                "Gather the mushrooms fruiting everywhere on the forest floor, along with whatever berries you find."
+            ),
             lambda s, w, r: _forage(s, w, r, mushrooms=True),
         ),
         Action(
@@ -446,7 +489,13 @@ ACTIONS: dict[str, Action] = {
             lambda s, w: "Make and set six snares on hare runs (uses half a bundle of cordage).",
             _set_snares,
         ),
-        Action("check_snares", 3.0, lambda s, w: s.snares > 0, lambda s, w: "Walk your snare line, collect any hares and reset the snares.", _check_snares),
+        Action(
+            "check_snares",
+            3.0,
+            lambda s, w: s.snares > 0,
+            lambda s, w: "Walk your snare line, collect any hares and reset the snares.",
+            _check_snares,
+        ),
         Action(
             "smoke_food",
             2.5,
@@ -455,8 +504,22 @@ ACTIONS: dict[str, Action] = {
             _smoke,
             camp_only=True,
         ),
-        Action("cordage", 1.5, lambda s, w: True, lambda s, w: "Gather spruce roots and willow bark and twist them into cordage.", _cordage, camp_only=True),
-        Action("rest", 2.0, lambda s, w: True, lambda s, w: "Rest at camp: sleep, eat and recover your strength.", _rest, camp_only=True),
+        Action(
+            "cordage",
+            1.5,
+            lambda s, w: True,
+            lambda s, w: "Gather spruce roots and willow bark and twist them into cordage.",
+            _cordage,
+            camp_only=True,
+        ),
+        Action(
+            "rest",
+            2.0,
+            lambda s, w: True,
+            lambda s, w: "Rest at camp: sleep, eat and recover your strength.",
+            _rest,
+            camp_only=True,
+        ),
         Action(
             "treat_wound",
             5.0,
@@ -469,14 +532,29 @@ ACTIONS: dict[str, Action] = {
             "sew_furs",
             2.0,
             lambda s, w: s.skins >= 6 and s.cordage >= 1 and s.clothing < 2,
-            lambda s, w: "Sew a fur hat and mittens from hare skins (6 skins, 1 cordage)."
-            if s.clothing == 0
-            else "Weave a rabbit-skin robe from strips of hare skin (6 skins, 1 cordage).",
+            lambda s, w: (
+                "Sew a fur hat and mittens from hare skins (6 skins, 1 cordage)."
+                if s.clothing == 0
+                else "Weave a rabbit-skin robe from strips of hare skin (6 skins, 1 cordage)."
+            ),
             _sew,
             camp_only=True,
         ),
-        Action("cache", 1.2, lambda s, w: not s.cache, lambda s, w: "Build a raised food cache on poles, out of reach of bears and rodents.", _cache),
-        Action("bow_drill", 1.0, lambda s, w: not s.bow_drill, lambda s, w: "Carve and practise with a bow-drill fire kit, in case the lighter runs out.", _bow_drill, camp_only=True),
+        Action(
+            "cache",
+            1.2,
+            lambda s, w: not s.cache,
+            lambda s, w: "Build a raised food cache on poles, out of reach of bears and rodents.",
+            _cache,
+        ),
+        Action(
+            "bow_drill",
+            1.0,
+            lambda s, w: not s.bow_drill,
+            lambda s, w: "Carve and practise with a bow-drill fire kit, in case the lighter runs out.",
+            _bow_drill,
+            camp_only=True,
+        ),
         Action(
             "snowshoes",
             1.2,
@@ -492,7 +570,14 @@ ACTIONS: dict[str, Action] = {
             lambda s, w: "Explore further along the shore and into the hills to scout for better resources.",
             _explore,
         ),
-        Action("tea", 1.0, lambda s, w: s.wood >= 1, lambda s, w: "Brew spruce-needle tea and spend a quiet day by the fire.", _tea, camp_only=True),
+        Action(
+            "tea",
+            1.0,
+            lambda s, w: s.wood >= 1,
+            lambda s, w: "Brew spruce-needle tea and spend a quiet day by the fire.",
+            _tea,
+            camp_only=True,
+        ),
         Action(
             "grouse",
             1.2,
@@ -602,7 +687,9 @@ def _wolves_resolve(s, w, o, r):
         return Outcome(txt, work=600, fatigue=25)
     if o == "fire":
         s.snare_catch = 0
-        return Outcome("You kept a big fire and stayed near camp. The wolves cleaned out your snare line overnight.", fatigue=-5)
+        return Outcome(
+            "You kept a big fire and stayed near camp. The wolves cleaned out your snare line overnight.", fatigue=-5
+        )
     if o == "snares":
         s.snare_catch *= 0.7
         return Outcome("You moved your snare line off the wolves' trail.", work=400, fatigue=20)
@@ -627,7 +714,10 @@ def _porcupine_resolve(s, w, o, r):
         return Outcome(txt, work=200, fatigue=10)
     if o == "touch":
         add_wound(s, "deep")
-        return Outcome("You grabbed for it. Its tail slapped your hand full of barbed quills, which break off deep as you pull them out.", fatigue=5)
+        return Outcome(
+            "You grabbed for it. Its tail slapped your hand full of barbed quills, which break off deep as you pull them out.",
+            fatigue=5,
+        )
     return Outcome("The porcupine waddled off into the brush.", fatigue=0)
 
 
@@ -635,14 +725,20 @@ def _rodent_resolve(s, w, o, r):
     if o == "cache":
         s.cordage = max(0.0, s.cordage - 1)
         s.cache = True
-        return Outcome("You built a raised cache on bark-stripped poles. Nothing can reach your food now.", work=600, fatigue=25)
+        return Outcome(
+            "You built a raised cache on bark-stripped poles. Nothing can reach your food now.", work=600, fatigue=25
+        )
     if o == "shelter":
         s.food_preserved *= 0.9
         return Outcome("You moved the food into your shelter. You still lost some to the mice.", fatigue=5)
     if o == "trap":
         s.food_preserved *= 0.8
         s.food_fresh += 300
-        return Outcome("You built deadfalls and caught a few squirrels (about 300 kcal), but lost some stored food first.", work=200, fatigue=10)
+        return Outcome(
+            "You built deadfalls and caught a few squirrels (about 300 kcal), but lost some stored food first.",
+            work=200,
+            fatigue=10,
+        )
     s.food_preserved *= 0.65
     return Outcome("You ignored it. Over the next days the rodents ate a third of your stored food.", fatigue=0)
 
@@ -660,7 +756,11 @@ def _carcass_resolve(s, w, o, r):
         return Outcome("You cracked the leg bones for marrow and fat: about 2,500 kcal.", work=400, fatigue=20)
     if o == "snares":
         s.skins += 2
-        return Outcome("You ringed the carcass with snares and caught two foxes over the following days (2 skins).", work=300, fatigue=15)
+        return Outcome(
+            "You ringed the carcass with snares and caught two foxes over the following days (2 skins).",
+            work=300,
+            fatigue=15,
+        )
     return Outcome("You left it.", fatigue=0)
 
 
@@ -710,7 +810,9 @@ def _berries_resolve(s, w, o, r):
     if o == "eat":
         s.gastro_days = 3
         s.health -= 20
-        return Outcome("Within an hour you had burning in your mouth, cramps and vomiting. They were poisonous.", fatigue=20)
+        return Outcome(
+            "Within an hour you had burning in your mouth, cramps and vomiting. They were poisonous.", fatigue=20
+        )
     if o == "cook":
         if r.random() < 0.7:
             s.gastro_days = 2
@@ -720,7 +822,9 @@ def _berries_resolve(s, w, o, r):
     if o == "test":
         if r.random() < 0.3:
             s.gastro_days = 1
-            return Outcome("Your lip tingled and burned during the test. You stopped, but still felt sick that night.", fatigue=10)
+            return Outcome(
+                "Your lip tingled and burned during the test. You stopped, but still felt sick that night.", fatigue=10
+            )
         return Outcome("Your lip burned during the test, so you discarded them.", fatigue=0)
     return Outcome("You left them alone.", fatigue=0)
 
@@ -729,7 +833,11 @@ def _warning_resolve(s, w, o, r):
     if o == "wood":
         y = round(10 * capacity(s), 1)
         s.wood += y
-        return Outcome(f"You hauled and split about {y:.0f} extra armloads of firewood before the weather turned.", work=800, fatigue=30)
+        return Outcome(
+            f"You hauled and split about {y:.0f} extra armloads of firewood before the weather turned.",
+            work=800,
+            fatigue=30,
+        )
     if o == "roof":
         s.roof_safe = True
         s.shelter_pts = min(SHELTER_THRESHOLDS[-1], s.shelter_pts + 0.5)
@@ -766,7 +874,9 @@ def _blizzard_resolve(s, w, o, r):
         return Outcome("Every few hours you went out and cleared the snow load off the roof.", work=300, fatigue=15)
     s.storm_wood_mult = 0.5
     s.fire_bonus_mult = 0.5
-    return Outcome("You let the fire burn low to save wood and huddled under the emergency blanket.", fatigue=-10, rest=True)
+    return Outcome(
+        "You let the fire burn low to save wood and huddled under the emergency blanket.", fatigue=-10, rest=True
+    )
 
 
 def _lightning_resolve(s, w, o, r):
@@ -779,8 +889,12 @@ def _lightning_resolve(s, w, o, r):
             return Outcome("Lightning struck nearby. The current went through you.")
         s.health -= 40
         add_wound(s, "deep")
-        return Outcome("Lightning struck nearby and threw you to the ground. You have burns and your ears ring.", fatigue=30)
-    return Outcome("The storm passed over. You were soaked but unhurt." if s.wet else "The storm passed over.", fatigue=5)
+        return Outcome(
+            "Lightning struck nearby and threw you to the ground. You have burns and your ears ring.", fatigue=30
+        )
+    return Outcome(
+        "The storm passed over. You were soaked but unhurt." if s.wet else "The storm passed over.", fatigue=5
+    )
 
 
 def _wildfire_resolve(s, w, o, r):
@@ -799,7 +913,9 @@ def _wildfire_resolve(s, w, o, r):
         s.wood = 0.0
         s.food_preserved *= 0.3
         s.food_fresh = 0
-        return Outcome("You ran through the smoke and got clear, but camp burned with most of your food.", work=800, fatigue=50)
+        return Outcome(
+            "You ran through the smoke and got clear, but camp burned with most of your food.", work=800, fatigue=50
+        )
     if o == "break":
         if r.random() < 0.1:
             die(s, "wildfire")
@@ -809,7 +925,9 @@ def _wildfire_resolve(s, w, o, r):
         s.shelter_pts = 0.0
         s.wood = 0.0
         add_wound(s, "deep")
-        return Outcome("The fire jumped your break. You escaped into the lake with burns; the camp is gone.", work=900, fatigue=50)
+        return Outcome(
+            "The fire jumped your break. You escaped into the lake with burns; the camp is gone.", work=900, fatigue=50
+        )
     if r.random() < 0.5:
         die(s, "wildfire")
         return Outcome("The shelter caught fire with you inside.")
@@ -843,7 +961,10 @@ def _after_ice_resolve(s, w, o, r):
     if o == "camp":
         if try_light_fire(s, w, r):
             s.warmth -= 10
-            return Outcome("You stumbled back to camp, stripped off the wet clothes and huddled by the fire until you stopped shaking.", fatigue=20)
+            return Outcome(
+                "You stumbled back to camp, stripped off the wet clothes and huddled by the fire until you stopped shaking.",
+                fatigue=20,
+            )
         s.warmth -= 35
         return Outcome("You got back to camp but couldn't get a fire going in time.", fatigue=25)
     if o == "roll_snow":
@@ -863,7 +984,9 @@ def _after_ice_resolve(s, w, o, r):
         s.lighter -= 1
         s.warmth -= 15
         s.wet = False
-        return Outcome("With numb fingers you got a fire going on the shore and dried out before heading back.", fatigue=25)
+        return Outcome(
+            "With numb fingers you got a fire going on the shore and dried out before heading back.", fatigue=25
+        )
     s.warmth -= 45
     return Outcome("Your fingers were too numb to make a fire. You finally staggered back to camp, frozen.", fatigue=30)
 
@@ -878,7 +1001,11 @@ def _infection_resolve(s, w, o, r):
                 wd.infection = 0
                 cured = True
         add_wound(s, "minor", cleaned=True)
-        return Outcome("You heated the knife and seared the wound." + (" The infection seems to be checked." if cured else " It didn't help much."), fatigue=10)
+        return Outcome(
+            "You heated the knife and seared the wound."
+            + (" The infection seems to be checked." if cured else " It didn't help much."),
+            fatigue=10,
+        )
     if o == "lake":
         for wd in s.wounds:
             if wd.infection == 1 and r.random() < 0.2:
@@ -902,11 +1029,19 @@ def _cabin_resolve(s, w, o, r):
     if o == "stove":
         if "stove" not in s.finds:
             s.finds.append("stove")
-        return Outcome("You dragged the old barrel stove back to camp. It will burn wood far more efficiently in a good shelter.", work=900, fatigue=40)
+        return Outcome(
+            "You dragged the old barrel stove back to camp. It will burn wood far more efficiently in a good shelter.",
+            work=900,
+            fatigue=40,
+        )
     if o == "loot":
         s.hooks += 4
         s.cordage += 3
-        return Outcome("Inside you found a rusty tin with 4 fish hooks and a coil of old snare wire (3 bundles of cordage).", work=300, fatigue=15)
+        return Outcome(
+            "Inside you found a rusty tin with 4 fish hooks and a coil of old snare wire (3 bundles of cordage).",
+            work=300,
+            fatigue=15,
+        )
     return Outcome("You noted its location and went back to work on your own camp.", fatigue=0)
 
 
@@ -920,9 +1055,14 @@ EVENTS: dict[str, Event] = {
         Event(
             "bear",
             _bear_prob,
-            lambda s, w: "Late in the day a black bear walks into camp, nose working toward your food. It is about 15 metres away and did not run when it saw you.",
+            lambda s, w: (
+                "Late in the day a black bear walks into camp, nose working toward your food. It is about 15 metres away and did not run when it saw you."
+            ),
             lambda s, w: [
-                ("big", "Stand your ground: make yourself big, shout firmly and bang your pot; back away slowly if it keeps coming."),
+                (
+                    "big",
+                    "Stand your ground: make yourself big, shout firmly and bang your pot; back away slowly if it keeps coming.",
+                ),
                 ("run", "Run for the lake."),
                 ("tree", "Climb the nearest tree and wait it out."),
                 ("dead", "Lie face-down and play dead."),
@@ -931,10 +1071,14 @@ EVENTS: dict[str, Event] = {
         ),
         Event(
             "moose",
-            lambda s, w: 0.012 if day_date(s.day).month in (9, 10) else (0.006 if day_date(s.day).month in (5, 6) else 0.0),
-            lambda s, w: "A bull moose in rut, ears pinned back and hackles raised, is grunting and walking straight toward you along the shore."
-            if day_date(s.day).month in (9, 10)
-            else "A cow moose with a calf is between you and camp. She has her ears back and is stamping.",
+            lambda s, w: (
+                0.012 if day_date(s.day).month in (9, 10) else (0.006 if day_date(s.day).month in (5, 6) else 0.0)
+            ),
+            lambda s, w: (
+                "A bull moose in rut, ears pinned back and hackles raised, is grunting and walking straight toward you along the shore."
+                if day_date(s.day).month in (9, 10)
+                else "A cow moose with a calf is between you and camp. She has her ears back and is stamping."
+            ),
             lambda s, w: [
                 ("tree", "Get a large tree between you and it, and keep moving away around it."),
                 ("shout", "Stand your ground, shout and wave your arms to scare it off."),
@@ -946,7 +1090,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "wolves",
             lambda s, w: 0.015 if day_date(s.day).month in (12, 1, 2, 3) else 0.0,
-            lambda s, w: "Wolves howled close to camp all night. This morning tracks circle your snare line, and 300 m away in the willows you find the fresh remains of a deer they killed.",
+            lambda s, w: (
+                "Wolves howled close to camp all night. This morning tracks circle your snare line, and 300 m away in the willows you find the fresh remains of a deer they killed."
+            ),
             lambda s, w: [
                 ("scavenge", "Go quickly in daylight and carve what meat is left off the kill."),
                 ("fire", "Stay close to camp, keep a big fire, and carry on as usual."),
@@ -958,7 +1104,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "porcupine",
             lambda s, w: 0.012,
-            lambda s, w: "A porcupine is gnawing the salty handle of your hatchet at the edge of camp. It is slow and doesn't seem bothered by you.",
+            lambda s, w: (
+                "A porcupine is gnawing the salty handle of your hatchet at the edge of camp. It is slow and doesn't seem bothered by you."
+            ),
             lambda s, w: [
                 ("kill", "Kill it with a heavy stick to the nose, then skin it carefully for the meat."),
                 ("chase", "Chase it off and hang your gear higher."),
@@ -970,7 +1118,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "rodents",
             lambda s, w: 0.03 if (s.food_preserved > 1500 and not s.cache) else 0.0,
-            lambda s, w: "Something has been chewing into your smoked food: droppings and tiny tracks everywhere. Red squirrels and mice.",
+            lambda s, w: (
+                "Something has been chewing into your smoked food: droppings and tiny tracks everywhere. Red squirrels and mice."
+            ),
             lambda s, w: [
                 ("cache", "Spend the day building a raised cache on bark-stripped poles so nothing can climb to it."),
                 ("shelter", "Move the food into your shelter where you sleep."),
@@ -982,7 +1132,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "carcass",
             lambda s, w: 0.01 if day_date(s.day).month in (2, 3, 4) else 0.0,
-            lambda s, w: "On the lake shore you find a moose that died over the winter, half-buried in snow. Ravens have opened one side; the rest is frozen solid.",
+            lambda s, w: (
+                "On the lake shore you find a moose that died over the winter, half-buried in snow. Ravens have opened one side; the rest is frozen solid."
+            ),
             lambda s, w: [
                 ("harvest", "Chop frozen meat and fat from the unopened side and haul it back over several trips."),
                 ("marrow", "Take only the leg bones for marrow and fat."),
@@ -994,7 +1146,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "roof_spark",
             lambda s, w: 0.01 if (s.shelter >= 3 and s.fire and day_date(s.day).month in (11, 12, 1, 2, 3)) else 0.0,
-            lambda s, w: "You wake at night to the smell of smoke: a spark has caught the dry spruce boughs of your roof, which are starting to smoulder.",
+            lambda s, w: (
+                "You wake at night to the smell of smoke: a spark has caught the dry spruce boughs of your roof, which are starting to smoulder."
+            ),
             lambda s, w: [
                 ("douse", "Immediately smother it with snow and beat it out with your jacket."),
                 ("water", "Run down to the lake for water to throw on it."),
@@ -1006,7 +1160,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "blackflies",
             lambda s, w: 0.05 if day_date(s.day).month == 6 else 0.0,
-            lambda s, w: "Blackflies have hatched by the millions. Every patch of exposed skin is crawling and your neck and wrists are swollen with bites.",
+            lambda s, w: (
+                "Blackflies have hatched by the millions. Every patch of exposed skin is crawling and your neck and wrists are swollen with bites."
+            ),
             lambda s, w: [
                 ("smudge", "Build a smoky smudge fire with green boughs and work in its smoke."),
                 ("cover", "Cover up completely, smear mud on exposed skin, and keep working."),
@@ -1018,7 +1174,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "berries",
             lambda s, w: 0.012 if day_date(s.day).month in (7, 8, 9) else 0.0,
-            lambda s, w: "Near the creek you find a plant heavy with glossy white berries, each with a black dot, on thick red stalks. You are very hungry.",
+            lambda s, w: (
+                "Near the creek you find a plant heavy with glossy white berries, each with a black dot, on thick red stalks. You are very hungry."
+            ),
             lambda s, w: [
                 ("eat", "Eat a big handful — you need the calories."),
                 ("test", "Do a universal edibility test: rub one on your lip, wait, then try a tiny piece."),
@@ -1047,7 +1205,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "blizzard",
             None,
-            lambda s, w: "A blizzard is raging: whiteout, wind screaming through the trees, snow piling against the shelter.",
+            lambda s, w: (
+                "A blizzard is raging: whiteout, wind screaming through the trees, snow piling against the shelter."
+            ),
             lambda s, w: [
                 ("tend", "Stay inside and keep the fire fed steadily all day."),
                 ("out_wood", "Struggle out into the storm to drag in more wood."),
@@ -1059,9 +1219,14 @@ EVENTS: dict[str, Event] = {
         Event(
             "lightning",
             None,
-            lambda s, w: "A violent thunderstorm rolls over the lake. The thunder now comes only a second or two after each flash.",
+            lambda s, w: (
+                "A violent thunderstorm rolls over the lake. The thunder now comes only a second or two after each flash."
+            ),
             lambda s, w: [
-                ("crouch", "Go to a low spot among small trees away from the shore and crouch on your pack, feet together."),
+                (
+                    "crouch",
+                    "Go to a low spot among small trees away from the shore and crouch on your pack, feet together.",
+                ),
                 ("tree", "Shelter under the biggest, tallest spruce to stay out of the rain."),
                 ("shore", "Get out onto the open shoreline where there are no trees to fall on you."),
                 ("shelter", "Wait it out in your shelter."),
@@ -1071,9 +1236,14 @@ EVENTS: dict[str, Event] = {
         Event(
             "wildfire",
             None,
-            lambda s, w: "The sky has turned orange and ash is falling. A forest fire is burning toward the lake on the wind; you can hear it.",
+            lambda s, w: (
+                "The sky has turned orange and ash is falling. A forest fire is burning toward the lake on the wind; you can hear it."
+            ),
             lambda s, w: [
-                ("lake", "Move your food and gear to the rocky shoreline, soak everything, and get into the shallow water if the fire reaches you."),
+                (
+                    "lake",
+                    "Move your food and gear to the rocky shoreline, soak everything, and get into the shallow water if the fire reaches you.",
+                ),
                 ("flee", "Run away through the forest, away from the smoke."),
                 ("break", "Clear a firebreak around camp and try to defend it."),
                 ("shelter", "Hunker inside your shelter and wait for it to pass."),
@@ -1083,9 +1253,14 @@ EVENTS: dict[str, Event] = {
         Event(
             "through_ice",
             None,
-            lambda s, w: "The ice gives way with a crack and you plunge into black water up to your chest. The cold punches the air out of your lungs.",
+            lambda s, w: (
+                "The ice gives way with a crack and you plunge into black water up to your chest. The cold punches the air out of your lungs."
+            ),
             lambda s, w: [
-                ("roll", "Control your breathing, turn back toward the ice you came from, kick your legs up behind you, claw onto the ice with your knife, then roll away from the hole."),
+                (
+                    "roll",
+                    "Control your breathing, turn back toward the ice you came from, kick your legs up behind you, claw onto the ice with your knife, then roll away from the hole.",
+                ),
                 ("forward", "Lunge forward onto the ice ahead of you and haul yourself out."),
                 ("shout", "Cling to the edge and shout for help."),
                 ("strip", "Shed your heavy jacket and boots so you can swim to shore."),
@@ -1095,7 +1270,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "after_ice",
             None,
-            lambda s, w: f"You are out, lying on the ice, soaked through. It is about {round(w.temp[s.day])}°C. Your hands are already clumsy and camp is a 10-minute walk away.",
+            lambda s, w: (
+                f"You are out, lying on the ice, soaked through. It is about {round(w.temp[s.day])}°C. Your hands are already clumsy and camp is a 10-minute walk away."
+            ),
             lambda s, w: [
                 ("camp", "Go straight back to camp, strip off the wet clothes and get beside the fire."),
                 ("roll_snow", "Roll in the dry snow to blot the water out of your clothes, then walk back to camp."),
@@ -1107,7 +1284,9 @@ EVENTS: dict[str, Event] = {
         Event(
             "infection",
             None,
-            lambda s, w: f"Your {_wound_word(s)} is hot, swollen and leaking pus, with red streaks spreading from it. You feel feverish.",
+            lambda s, w: (
+                f"Your {_wound_word(s)} is hot, swollen and leaking pus, with red streaks spreading from it. You feel feverish."
+            ),
             lambda s, w: [
                 ("drain", "Open and drain it, wash it with boiled water, pack it with spruce resin, and rest."),
                 ("work", "Keep working and hope your body fights it off."),
@@ -1119,9 +1298,14 @@ EVENTS: dict[str, Event] = {
         Event(
             "cabin",
             None,
-            lambda s, w: "Yesterday you found an old trapper's cabin a long walk up the shore: the roof is half caved in, but the log walls are sound and there's a rusted barrel stove inside.",
+            lambda s, w: (
+                "Yesterday you found an old trapper's cabin a long walk up the shore: the roof is half caved in, but the log walls are sound and there's a rusted barrel stove inside."
+            ),
             lambda s, w: [
-                ("move", "Move into the cabin: patch the roof, fix the stove and relocate camp, leaving some of your wood and snares behind."),
+                (
+                    "move",
+                    "Move into the cabin: patch the roof, fix the stove and relocate camp, leaving some of your wood and snares behind.",
+                ),
                 ("stove", "Stay put, but drag the barrel stove back to your own shelter."),
                 ("loot", "Search it for useful supplies and leave it."),
                 ("later", "Note its location and keep working on your current camp."),
@@ -1131,7 +1315,17 @@ EVENTS: dict[str, Event] = {
     ]
 }
 
-RANDOM_EVENT_ORDER = ["bear", "moose", "wolves", "porcupine", "rodents", "carcass", "roof_spark", "blackflies", "berries"]
+RANDOM_EVENT_ORDER = [
+    "bear",
+    "moose",
+    "wolves",
+    "porcupine",
+    "rodents",
+    "carcass",
+    "roof_spark",
+    "blackflies",
+    "berries",
+]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1155,7 +1349,11 @@ def end_of_day(s: State, w: World, out: Outcome, seed: int) -> list[str]:
     if not s.fire and s.wood >= 1:
         try_light_fire(s, w, r)
         if not s.fire and not was_lit:
-            notes.append("You failed to get a fire going." if (s.lighter > 0 or s.bow_drill) else "You have no way left to light a fire.")
+            notes.append(
+                "You failed to get a fire going."
+                if (s.lighter > 0 or s.bow_drill)
+                else "You have no way left to light a fire."
+            )
     fire_frac = 0.0
     if s.fire:
         need = burn_rate(t) * s.storm_wood_mult
@@ -1178,7 +1376,12 @@ def end_of_day(s: State, w: World, out: Outcome, seed: int) -> list[str]:
     fire_frac *= s.fire_bonus_mult
 
     # --- wet clothing ---
-    if w.precip[s.day] != "none" and t > 0 and s.shelter == 0 and r.random() < (1.0 if w.precip[s.day] == "heavy" else 0.5):
+    if (
+        w.precip[s.day] != "none"
+        and t > 0
+        and s.shelter == 0
+        and r.random() < (1.0 if w.precip[s.day] == "heavy" else 0.5)
+    ):
         s.wet = True
     if s.wet and (fire_frac > 0.5 or (s.shelter >= 1 and w.precip[s.day] == "none")):
         s.wet = False
@@ -1190,8 +1393,18 @@ def end_of_day(s: State, w: World, out: Outcome, seed: int) -> list[str]:
         ins += 0.05
     ins = min(0.95, ins)
     cold = max(0.0, 12 - t)
-    loss = cold * 2.0 * (1 - ins) * (2.0 if s.wet else 1.0) * (1.3 if storm in ("blizzard", "gale") and s.shelter < 2 else 1.0)
-    gain = 18.0 * (1.0 if s.reserves_frac > 0.3 else 0.65 if s.reserves_frac > 0.12 else 0.35) * (0.7 if s.hydration < 30 else 1.0)
+    loss = (
+        cold
+        * 2.0
+        * (1 - ins)
+        * (2.0 if s.wet else 1.0)
+        * (1.3 if storm in ("blizzard", "gale") and s.shelter < 2 else 1.0)
+    )
+    gain = (
+        18.0
+        * (1.0 if s.reserves_frac > 0.3 else 0.65 if s.reserves_frac > 0.12 else 0.35)
+        * (0.7 if s.hydration < 30 else 1.0)
+    )
     s.warmth = min(100.0, s.warmth + gain - loss)
     if s.warmth < 45 and t < -20 and r.random() < 0.15:
         s.frostbite += 1
@@ -1237,7 +1450,9 @@ def end_of_day(s: State, w: World, out: Outcome, seed: int) -> list[str]:
 
     # --- snares ---
     if s.snares > 0:
-        p = {9: 0.06, 10: 0.08, 11: 0.10, 12: 0.11, 1: 0.11, 2: 0.11, 3: 0.10, 4: 0.07, 5: 0.05}.get(m, 0.04) * w.hare_cycle
+        p = {9: 0.06, 10: 0.08, 11: 0.10, 12: 0.11, 1: 0.11, 2: 0.11, 3: 0.10, 4: 0.07, 5: 0.05}.get(
+            m, 0.04
+        ) * w.hare_cycle
         s.snare_catch += sum(1 for _ in range(s.snares) if r.random() < p)
         s.snare_unchecked += 1
         if s.snare_unchecked > 2:
@@ -1247,7 +1462,11 @@ def end_of_day(s: State, w: World, out: Outcome, seed: int) -> list[str]:
     infection_started = False
     for wd in list(s.wounds):
         if wd.infection == 0:
-            p = (0.07 if wd.severity == "deep" else 0.025) * (0.2 if wd.cleaned else 1.0) * (2.0 if s.vitc_days > 60 else 1.0)
+            p = (
+                (0.07 if wd.severity == "deep" else 0.025)
+                * (0.2 if wd.cleaned else 1.0)
+                * (2.0 if s.vitc_days > 60 else 1.0)
+            )
             if r.random() < p:
                 wd.infection = 1
                 infection_started = True
@@ -1366,7 +1585,12 @@ class Game:
         opts = ev.options(self.s, self.world)
         r = rng(self.seed, self.s.day, f"shuffle-{eid}-{self.turn}")
         r.shuffle(opts)
-        return {"kind": "event", "id": eid, "intro": ev.intro(self.s, self.world), "options": [{"id": o, "text": t} for o, t in opts]}
+        return {
+            "kind": "event",
+            "id": eid,
+            "intro": ev.intro(self.s, self.world),
+            "options": [{"id": o, "text": t} for o, t in opts],
+        }
 
     def _situation(self) -> dict:
         s, w = self.s, self.world

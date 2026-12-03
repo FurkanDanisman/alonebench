@@ -26,3 +26,11 @@ dev = [
     "imageio-ffmpeg>=0.8.2",
     "playwright>=1.65.3",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501", "E731", "E741", "B905"]

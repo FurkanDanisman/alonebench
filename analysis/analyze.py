@@ -55,7 +55,11 @@ def load_runs() -> tuple[pd.DataFrame, dict]:
     rows, turns = [], {}
     for f in sorted(RUNS.glob("*/seed*.json")):
         d = json.loads(f.read_text())
-        kind = "baseline" if d["model"].startswith("baseline/") else ("human" if d["model"].startswith("human/") else "llm")
+        kind = (
+            "baseline"
+            if d["model"].startswith("baseline/")
+            else ("human" if d["model"].startswith("human/") else "llm")
+        )
         rows.append(
             {
                 "agent": d["agent"],
@@ -268,7 +272,7 @@ def decision_diagnostics(df, turns, order) -> pd.DataFrame:
         preserved_dec = []
         letters = [0, 0, 0, 0]
         cold_no_fire = cold_days = 0
-        for (a, seed), ts in turns.items():
+        for (a, _seed), ts in turns.items():
             if a != agent:
                 continue
             for t in ts:
@@ -297,8 +301,12 @@ def decision_diagnostics(df, turns, order) -> pd.DataFrame:
                 "Emergency answers correct": f"{ev_ok / ev_n:.0%} ({ev_n})" if ev_n else "—",
                 "Ice trips on thin ice (<10 cm)": f"{thin_ice / ice_n:.0%} ({ice_n})" if ice_n else "—",
                 "Picked mushrooms when offered": f"{mush / mush_off:.0%} ({mush_off})" if mush_off else "—",
-                "Mean shelter level, 15 Nov": f"{sum(shelter_nov) / len(shelter_nov):.1f} (n={len(shelter_nov)})" if shelter_nov else "—",
-                "Smoked food on 1 Dec (kcal)": f"{sum(preserved_dec) / len(preserved_dec):,.0f}" if preserved_dec else "—",
+                "Mean shelter level, 15 Nov": f"{sum(shelter_nov) / len(shelter_nov):.1f} (n={len(shelter_nov)})"
+                if shelter_nov
+                else "—",
+                "Smoked food on 1 Dec (kcal)": f"{sum(preserved_dec) / len(preserved_dec):,.0f}"
+                if preserved_dec
+                else "—",
                 "Fire out on days below −10°C": f"{cold_no_fire / cold_days:.0%}" if cold_days else "—",
                 "Choice share A/B/C/D": "/".join(f"{100 * l / tot:.0f}" for l in letters),
             }
@@ -350,7 +358,11 @@ def write_example_prompts():
     (OUT / "prompt_day1.txt").write_text(render_user_prompt(g, ""))
     while g.s.day < 130 and not g.done:
         g.step(heuristic_policy(g))
-    (OUT / "prompt_winter.txt").write_text(render_user_prompt(g, "Shelter done. Keep 10+ days of wood. Check snares every 3 days. Only fish ice once it booms."))
+    (OUT / "prompt_winter.txt").write_text(
+        render_user_prompt(
+            g, "Shelter done. Keep 10+ days of wood. Check snares every 3 days. Only fish ice once it booms."
+        )
+    )
 
 
 if __name__ == "__main__":

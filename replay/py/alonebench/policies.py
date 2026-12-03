@@ -93,7 +93,11 @@ def heuristic_policy(g: Game, r=None) -> int:
         elif eid == "storm_warning":
             want = "wood" if s.wood < burn_rate(t - 10) * 4 else "roof"
         elif eid == "blizzard":
-            want = "tend" if s.wood > burn_rate(t) * 2.6 else ("clear" if s.shelter >= 2 and s.wood > burn_rate(t) else "out_wood")
+            want = (
+                "tend"
+                if s.wood > burn_rate(t) * 2.6
+                else ("clear" if s.shelter >= 2 and s.wood > burn_rate(t) else "out_wood")
+            )
         elif eid == "after_ice":
             want = "camp" if (s.fire or s.wood >= 1) else "roll_snow"
         elif eid == "cabin":

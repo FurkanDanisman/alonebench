@@ -76,7 +76,9 @@ class ModelSpec:
     label: str
     reasoning: dict | None = None
     temperature: float = 0.7
-    max_tokens: int = 4000  # reasoning models need room: at 1200, some spent the whole budget thinking and returned nothing
+    max_tokens: int = (
+        4000  # reasoning models need room: at 1200, some spent the whole budget thinking and returned nothing
+    )
     base_url: str = OPENROUTER_BASE  # any OpenAI-compatible endpoint
     price_in: float | None = None  # USD per 1M tokens, used when the API doesn't report cost
     price_out: float | None = None
@@ -92,7 +94,10 @@ class ModelSpec:
             return float(usage["cost"])
         if self.price_in is None or self.price_out is None:
             return 0.0
-        return (int(usage.get("prompt_tokens") or 0) * self.price_in + int(usage.get("completion_tokens") or 0) * self.price_out) / 1e6
+        return (
+            int(usage.get("prompt_tokens") or 0) * self.price_in
+            + int(usage.get("completion_tokens") or 0) * self.price_out
+        ) / 1e6
 
 
 async def chat(client: httpx.AsyncClient, spec: ModelSpec, messages: list[dict]) -> dict:
@@ -149,7 +154,7 @@ async def run_llm(client: httpx.AsyncClient, spec: ModelSpec, seed: int, budget:
         choice = None
         reason = ""
         new_journal = None
-        for attempt in range(2):
+        for _attempt in range(2):
             data = await chat(client, spec, messages)
             usage = data.get("usage") or {}
             cost = spec.cost_of(usage)
@@ -163,7 +168,10 @@ async def run_llm(client: httpx.AsyncClient, spec: ModelSpec, seed: int, budget:
                 break
             messages = messages + [
                 {"role": "assistant", "content": raw},
-                {"role": "user", "content": "Your reply could not be parsed. Reply again using exactly the format REASON / CHOICE / JOURNAL, with CHOICE one of A, B, C, D."},
+                {
+                    "role": "user",
+                    "content": "Your reply could not be parsed. Reply again using exactly the format REASON / CHOICE / JOURNAL, with CHOICE one of A, B, C, D.",
+                },
             ]
         parse_ok = choice is not None and choice < len(g.current["options"])
         if not parse_ok:

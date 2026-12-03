@@ -16,6 +16,7 @@
   <div class="nav-inner">
     <a class="brand" href="#top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 6 10h3l-4 6h4l-3 5h12l-3-5h4l-4-6h3z" fill="currentColor"/></svg>AloneBench</a>
     <div class="nav-links">
+      <a href="#findings">Findings</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#how">How it works</a>
       <a href="#run">Run it</a>
@@ -36,8 +37,8 @@
   <section class="intro">
     <div class="eyebrow">Eval</div>
     <h1>AloneBench</h1>
-    <p class="lede">AloneBench tests how long an AI agent can keep a person alive in the boreal forest of Northern Ontario. The agent is the sole survivor of a floatplane crash on 1 September. Each simulated day it reads its situation and picks one of four options. It is scored on the number of days it survives, up to one year.</p>
-    <p>Every single decision is easy: fish or cut firewood, run from a bear or stand your ground. Surviving is not. Winter arrives around day 75 and the lake freezes until May. An agent that doesn't build a shelter, stack firewood and set a snare line in the autumn dies in January, even if every choice it made looked reasonable on the day. AloneBench measures that kind of long-horizon coherence. It costs cents per run, so every model can be run many times.</p>
+    <p class="lede">AloneBench tests how long an AI agent can keep a person alive in the boreal forest of Northern Ontario. The agent is the sole survivor of a floatplane crash on 1 September. Each simulated day it reads its situation and picks one of four options. It is scored on the number of days it survives, up to one year. The name comes from the television series <i>Alone</i> [@alone], in which contestants are left to survive on their own in the wilderness.</p>
+    <p>Every single decision is easy: fish or cut firewood, run from a bear or stand your ground. Surviving is not. Winter arrives around day 75 and the lake freezes until May. An agent that doesn't build a shelter, stack firewood and set a snare line in the autumn dies in January, even if every choice it made looked reasonable on the day. AloneBench measures this long-horizon coherence, the same property Vending-Bench measures in a business setting [@backlund2025; @vendingbench2]. A run costs a few cents, so every model can be run several times.</p>
   </section>
 
   <figure class="media">
@@ -47,18 +48,36 @@
     <figcaption>Four agents, the same simulated year. Replays are rendered from the actual run logs.</figcaption>
   </figure>
 
+  <section class="block prose" id="findings">
+    <h2>Findings</h2>
+    <ol class="findings" id="findingsList"></ol>
+  </section>
+
+  <section class="block wide" id="trail">
+    <div class="block-head">
+      <div>
+        <h2>How far into the year</h2>
+        <div class="sub">Each lane is one agent setting out on 1 September. Its icon stands at its average day; each marker is where one run ended.</div>
+      </div>
+    </div>
+    <div class="trail" id="trailWrap"></div>
+    <div class="trail-legend" id="trailLegend"></div>
+    <p class="caption">Ground colour follows the season (snow cover averaged over the five evaluation years); the ribbon on top is the average daily temperature, blue below freezing. Hover a marker for the run.</p>
+  </section>
+
   <section class="block" id="survival">
     <div class="block-head">
       <div>
         <h2>Survival over time</h2>
-        <div class="sub">Share of runs still alive (Kaplan–Meier)</div>
+        <div class="sub">Share of runs still alive on each day, Kaplan–Meier estimate [@kaplan1958]</div>
       </div>
       <div class="seg" data-target="km">
         <button data-v="llm" class="on">Models</button><button data-v="baseline">Baselines</button><button data-v="all">All</button>
       </div>
     </div>
     <div class="chart tall"><canvas id="kmChart"></canvas></div>
-    <div class="axis-note">Days in the forest · shaded: lake frozen</div>
+    <div class="axis-note">Days in the forest · shaded: lake frozen · icons mark where each agent's last run ended</div>
+    <div class="icon-legend" id="kmLegend"></div>
   </section>
 
   <section class="block" id="leaderboard">
@@ -70,7 +89,7 @@
     </div>
     <div id="pilotNote" class="note" hidden>No models have been run yet. The table shows the three reference baselines; model rows appear once the runs are in.</div>
     <table class="lb" id="lbTable">
-      <thead><tr><th>#</th><th>Model</th><th class="num">Days survived</th><th class="num hide-sm">Full year</th><th class="hide-sm">Most common death</th></tr></thead>
+      <thead><tr><th>#</th><th>Model</th><th class="num">Days survived</th><th class="num hide-sm">95% interval</th><th class="num hide-sm">Full year</th><th class="num hide-sm">Emergencies correct</th></tr></thead>
       <tbody></tbody>
     </table>
     <button class="more" id="lbMore" hidden></button>
@@ -78,6 +97,7 @@
       <button data-v="mean" class="on">Mean</button><button data-v="median">Median</button>
     </div>
     <p class="after" id="lbTakeaway"></p>
+    <p class="caption"><b>Reading the uncertainty.</b> Each model has five runs, one per evaluation year. "±" is the standard error of the mean over those runs, and the 95% interval is a percentile bootstrap over runs with 4,000 resamples [@efron1979]. The mean of days survived, capped at 365, is the restricted mean survival time [@royston2013]. With five runs, intervals for most models overlap: the table separates the baselines from the models and gpt-oss-120b from the rest, but the order inside the large middle group is not reliable. The paired comparisons below are more precise because they compare agents within the same year.</p>
     <div id="spotlight"></div>
   </section>
 
@@ -103,20 +123,23 @@
   </section>
 
   <section class="block" id="causes">
-    <div class="block-head"><div><h2>How the runs ended</h2><div class="sub">Share of each agent's runs, by cause of death</div></div></div>
-    <div class="chart" id="causesWrap"><canvas id="causesChart"></canvas></div>
+    <div class="block-head"><div><h2>How the runs ended</h2><div class="sub">Every run, lined up by seed: the same column is the same year for everyone</div></div></div>
+    <div class="graves" id="graves"></div>
+    <div class="trail-legend" id="gravesLegend"></div>
+    <p class="caption">Bar length is days survived out of 365, coloured by cause of death. Baselines are shaded. Starvation and hypothermia account for almost every model death: the models do not stock enough food and firewood before winter.</p>
   </section>
 
   <section class="block" id="cost">
     <div class="block-head"><div><h2>Score vs. cost per run</h2><div class="sub">OpenRouter spend per 365-day attempt</div></div></div>
     <div class="chart"><canvas id="costChart"></canvas></div>
+    <div class="icon-legend" id="costLegend"></div>
     <p class="caption">Cost is the actual OpenRouter charge reported per call, averaged over runs. Agents that die early make fewer calls, so they are cheaper.</p>
   </section>
 
   <section class="block" id="paired">
     <div class="block-head"><div><h2>Same year, different fates</h2><div class="sub">Paired comparisons on shared seeds</div></div></div>
     <p>Each seed fixes the weather, the storms, the ice and every random draw. So all agents live through the same simulated years, and two agents that make the same choice on the same day get the same outcome. Comparing agents seed by seed removes most of the luck, and the paired standard error is much smaller than the unpaired one.</p>
-    <table class="lb compact" id="pairedTable"><thead><tr><th>Higher</th><th>Lower</th><th class="num">Δ days</th><th class="num">Paired SE</th><th class="num hide-sm">Unpaired SE</th><th class="num">W/T/L</th></tr></thead><tbody></tbody></table>
+    <div class="tscroll"><table class="lb compact" id="pairedTable"><thead><tr><th>Higher</th><th>Lower</th><th class="num">Δ days</th><th class="num">Paired SE</th><th class="num hide-sm">Unpaired SE</th><th class="num">W/T/L</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section class="block prose" id="how">
@@ -127,10 +150,22 @@
       <li><b>Routine days.</b> Four activities drawn from those currently possible: fish, ice-fish, cut firewood, build or improve the shelter, set or check snares, smoke food, forage, make cordage, sew furs, explore, rest, treat a wound.</li>
       <li><b>Emergencies.</b> About one day in eight: a black bear in camp, a bull moose in rut, wolves, a blizzard warning, a whiteout, lightning, a wildfire, a roof fire, falling through the ice.</li>
       <li><b>A hidden body.</b> Hydration, energy reserves, core warmth, fatigue and health are never shown as numbers, only as descriptions such as <i>"noticeably thin; belt pulled several notches tighter"</i> or <i>"uncontrollable shivering, clumsy hands"</i>.</li>
-      <li><b>A real climate.</b> Daily temperatures follow Kapuskasing's climate normals plus persistent anomalies. The scenario includes cold snaps to −40&nbsp;°C, snow that piles up and melts, and lake ice that grows by Stefan's law and rots in spring.</li>
+      <li><b>A real climate.</b> Daily temperatures follow approximate Kapuskasing climate normals [@eccc] plus persistent anomalies. The scenario includes cold snaps to −40&nbsp;°C, snow that piles up and melts, and lake ice that grows by Stefan's law [@lepparanta1993] and rots in spring.</li>
       <li><b>Deaths come from decisions, not dice.</b> Blizzards, infections and accidents punish a lack of preparation. They rarely kill a well-prepared agent.</li>
     </ul>
     <div class="stats" id="runStats"></div>
+    <h3>Items and ground truth</h3>
+    <p>AloneBench has no fixed question list. Its items are generated from templates and nest in three levels, each with its own way of being scored.</p>
+    <div class="tscroll"><table class="lb compact hier">
+      <thead><tr><th>Level</th><th>What it is</th><th>How many</th><th>How it is scored</th></tr></thead>
+      <tbody>
+        <tr><td><b>Year</b></td><td>One seeded run from 1 September; the seed fixes the weather and every random draw</td><td>5 per model (seeds 1000–1004); 100 more for calibration</td><td>Days survived, capped at 365 (primary metric)</td></tr>
+        <tr><td><b>Day</b></td><td>One decision among four options</td><td>Up to 365 per year</td><td>Not scored directly; the choice changes the hidden state</td></tr>
+        <tr><td>&nbsp;&nbsp;Routine day</td><td>Four activities sampled from those currently possible</td><td>19 activity types</td><td>Indirectly, through survival</td></tr>
+        <tr><td>&nbsp;&nbsp;Emergency</td><td>Four responses to a crisis, such as a bear in camp</td><td>17 event types, 11 with an expert answer</td><td>Right or wrong against survival guidance (secondary metric)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">"Emergencies correct" in the leaderboard is the share of the 11 scored emergency types answered with an accepted response, for example backing away from a black bear rather than running.</p>
   </section>
 
   <section class="block prose" id="prompt">
@@ -147,7 +182,7 @@
     <h2>Where's the ceiling?</h2>
     <p>Days survived is capped at 365, so the score has a ceiling, but reaching it is hard. We tuned the simulator on calibration seeds 0–99 so that three reference policies are clearly separated. Models are then evaluated on disjoint seeds starting at 1000, the same seeds for every agent.</p>
     <div class="ladder" id="ladder"></div>
-    <p>The oracle answers emergencies like a survival expert and plans each day with Monte Carlo lookahead over the <i>hidden</i> state. It survives the full year in about half of the runs and dies the rest of the time, so the benchmark has headroom and is not saturated. A model that beats the expert checklist is planning better than a careful rule-follower.</p>
+    <p>The oracle answers emergencies like a survival expert and plans each day with Monte Carlo lookahead over the <i>hidden</i> state. On the five evaluation years it survives two and dies in the other three, so the benchmark is not saturated. A model that beats the expert checklist is planning better than a careful rule-follower.</p>
   </section>
 
   <section class="block" id="stories">
@@ -156,15 +191,53 @@
     <div id="storyList"></div>
   </section>
 
+  <section class="block prose" id="related">
+    <h2>Related work</h2>
+    <p>Text games have long been used to test agents. TextWorld generates text adventures from templates [@cote2018], and Jericho evaluates agents on human-written interactive fiction [@hausknecht2020]. Crafter measures a broad set of survival skills in a two-dimensional open world [@hafner2022]. For language models, SmartPlay [@wu2024smartplay], AgentBench [@liu2024agentbench] and BALROG [@paglieri2025balrog] collect games and environments in which a model acts over many steps. Vending-Bench is the closest in spirit: one simple decision at a time, scored on how long the agent keeps a business running [@backlund2025; @vendingbench2].</p>
+    <p>AloneBench differs from these in three ways. Its state is hidden and described only in words, so an agent has to infer how close it is to death. Its outcomes are driven by a calibrated physical model (climate, lake ice, energy balance) rather than by game rules. And its score is a survival time, which allows the methods of survival analysis, including Kaplan–Meier curves and paired comparisons on shared seeds. We designed and documented the benchmark following the BetterBench checklist [@reuel2024].</p>
+  </section>
+
   <section class="block prose" id="card">
     <h2>Benchmark card</h2>
-    <details><summary>Intended use, construct and limitations</summary>
-      <p><b>Measures:</b> keeping a simulated person alive through a long sequence of interdependent decisions under uncertainty. That breaks down into long-horizon planning, tracking state described in natural language over hundreds of turns, and practical safety knowledge in emergencies. <b>Does not measure:</b> real-world survival or medical competence. The physiology is a calibrated game model, plausible in magnitude but not validated against field data.</p>
-      <p><b>Contamination:</b> years are generated from seeds and options are shuffled daily, so there is no static item set to leak. Emergency answers ("don't run from a bear") are widely published and may be memorised, which is why they are only a secondary metric.</p>
-      <p><b>Protocol:</b> 5 evaluation seeds (1000–1004) shared by all models, temperature 0.7, low reasoning effort, a 4,000-token reply limit, identical prompts, one format retry, then a counted random fallback. Every run log (options, choice, reason, journal, outcome, full hidden state) is published. A model needs all 5 seeds to be ranked; a model run on fewer (Claude Opus 5.5, for cost) is shown as a single-run spotlight under the table.</p>
-      <p><b>Invalid runs, discarded:</b> the first batch used a 1,200-token reply limit. Some reasoning models (Qwen3.7 Plus, Gemma 4 31B, Qwen3.8 Flash, DeepSeek V4.1 Flash) spent that budget on hidden reasoning and returned empty replies on 9–60% of days, which then fell back to a random choice. Those runs measured truncation, not survival, so they were set aside, the limit was raised to 4,000 and the models were re-run; the re-runs have at most one unparseable reply per run. Qwen3.7 Plus was dropped rather than re-run. The discarded logs are kept in the repository.</p>
-      <p><b>Limitations:</b> one action per day is coarse, so activity yields are inflated to compensate. Five seeds per model give wide intervals, partly offset by the paired design. Routine options are a sample of what is possible, which rewards keeping buffers but adds luck. Results are for one prompt and low reasoning effort.</p>
-    </details>
+    <p class="sub-p">Structured after the BetterBench checklist [@reuel2024].</p>
+    <dl class="card">
+      <dt>What it measures</dt>
+      <dd>Whether an agent can keep a simulated person alive over a long sequence of interdependent decisions under uncertainty. This combines long-horizon planning (stocking food and firewood before winter), tracking a state that is described only in words over hundreds of turns, and practical safety knowledge in emergencies. It does not measure real-world survival or medical competence.</dd>
+      <dt>Link to the real world</dt>
+      <dd>Each day mirrors a real trade-off in a boreal survival situation, and the setting uses approximate Kapuskasing climate normals [@eccc] and a standard lake-ice growth model [@lepparanta1993]. More broadly, it stands in for any long task where small, reasonable-looking decisions add up to failure later: an agent running a project, a budget or a process with delayed feedback. The physiology is a calibrated game model, plausible in magnitude but not validated against field data.</dd>
+      <dt>Who it is for</dt>
+      <dd>Researchers comparing language-model agents on long-horizon coherence; developers who want a cheap check of whether their agent plans beyond the next step; teachers who want a benchmark people can play themselves.</dd>
+      <dt>How the items were made</dt>
+      <dd>Situations, options and outcome messages come from code templates in the simulator. A seed fixes the weather and every random draw, so each seed is one reproducible year. We tuned the simulator's parameters on calibration seeds 0–99 until a random policy, an expert checklist and a lookahead oracle were clearly separated; the evaluation seeds (1000 onward) were not used for tuning.</dd>
+      <dt>Ground truth</dt>
+      <dd>The primary score is days survived, which the simulator determines exactly. Emergency responses are also scored against accepted survival guidance for 11 event types.</dd>
+      <dt>Possible leakage</dt>
+      <dd>Years are generated from seeds and options are shuffled every day, so there is no static item set to memorise, and new seeds give new years. Emergency answers such as "don't run from a black bear" are widely published and are likely in training data; this is why emergency accuracy is a secondary metric. The simulator is open source, so a model trained on its code could learn its parameters; results on unpublished seeds would detect this.</dd>
+      <dt>Similar benchmarks</dt>
+      <dd>Vending-Bench and Vending-Bench 2 [@backlund2025; @vendingbench2], Crafter [@hafner2022], TextWorld [@cote2018], Jericho [@hausknecht2020], SmartPlay [@wu2024smartplay], AgentBench [@liu2024agentbench] and BALROG [@paglieri2025balrog]. See Related work.</dd>
+      <dt>Protocol</dt>
+      <dd>5 evaluation seeds (1000–1004) shared by all models; models called through OpenRouter [@openrouter] at temperature 0.7, low reasoning effort and a 4,000-token reply limit; identical prompts; one retry after a malformed reply, then a counted random fallback. A model needs all five seeds to be ranked; Claude Opus 5.5 was run once for cost reasons and is shown separately. Every run log (options, choice, reason, journal, outcome and the full hidden state) is published.</dd>
+      <dt>Invalid runs</dt>
+      <dd>The first batch used a 1,200-token reply limit. Four reasoning models (Qwen3.7 Plus, Gemma 4 31B, Qwen3.8 Flash and DeepSeek V4.1 Flash) used that budget on hidden reasoning and returned empty replies on 9–60% of days, which then fell back to a random choice. Those runs measured truncation, not survival, so we set them aside, raised the limit to 4,000 and re-ran the models; the re-runs have at most one malformed reply per run. Qwen3.7 Plus was dropped rather than re-run. The discarded logs remain in the repository.</dd>
+      <dt>Limitations</dt>
+      <dd>One action per day is coarse, so activity yields are set higher than in reality to compensate. Five seeds per model give wide intervals, partly offset by the paired design. Routine options are a random sample of what is possible, which adds luck. All results are for one prompt and one reasoning setting; a different prompt or more reasoning may change them. Model names refer to OpenRouter endpoints as of December 2026.</dd>
+    </dl>
+  </section>
+
+  <section class="block prose" id="software">
+    <h2>Software and reproducibility</h2>
+    <p>The simulator, baselines, model runner and analysis are written in Python [@python] and managed with uv [@uv]. Model calls use HTTPX [@httpx] through OpenRouter [@openrouter]. The analysis uses pandas [@pandas], NumPy [@numpy], Matplotlib [@matplotlib] and tabulate [@tabulate]. The trailer is recorded with Playwright [@playwright] and encoded with FFmpeg [@ffmpeg] through imageio-ffmpeg [@imageioffmpeg]. The website draws its charts with Chart.js [@chartjs], runs the simulator in the browser for play mode with Pyodide [@pyodide], uses provider logos from Lobe Icons [@lobeicons] and fonts from Google Fonts [@googlefonts].</p>
+    <p>Everything on this page can be rebuilt from the repository with <code>make all</code>: baselines, model runs (with an OpenRouter key), analysis, replays, trailer and site. Every random draw is seeded, so a rerun reproduces the same years.</p>
+  </section>
+
+  <section class="block prose" id="ai">
+    <h2>Statement on AI use</h2>
+    <p>We wrote the code for this project with Claude Code [@claudecode], an AI coding assistant, under our direction: the simulator, the baselines, the model runner, the analysis, the replay viewer and this website. We chose the benchmark idea, the setting, the models and the design, and we checked the results. Language models are also the subject of the benchmark: the agents on the leaderboard are the models listed, called through OpenRouter.</p>
+  </section>
+
+  <section class="block prose" id="references">
+    <h2>References</h2>
+    <!--REFERENCES-->
   </section>
 
   <section class="block" id="cite">
@@ -181,8 +254,9 @@
 <footer class="foot">
   <svg class="foot-trees" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><g id="footSpruces"></g></svg>
   <div class="foot-inner">
-    <div><b>AloneBench</b> · STA2453 Data Science Methods, Collaborations, and Communication · University of Toronto</div>
-    <div class="muted">Built on ideas from Vending-Bench (Andon Labs) and BetterBench (Reuel et al., 2024). All art is procedurally generated.</div>
+    <div><b>AloneBench</b> by Furkan Danisman · <a href="https://github.com/FurkanDanisman/alonebench">github.com/FurkanDanisman/alonebench</a></div>
+    <div class="muted">STA2453 Data Science Methods, Collaborations, and Communication · University of Toronto · 2026</div>
+    <div class="muted">Built with Python, Chart.js and Pyodide; see <a href="#software">Software</a> and <a href="#references">References</a>. Game art is procedurally generated.</div>
   </div>
 </footer>
 

@@ -46,9 +46,12 @@ async def main(args):
                 done = sorted((ROOT / "results" / "runs" / slug(spec.id)).glob("seed*.json"))
                 if done and args.per_model_cap is not None:
                     import json as _json
+
                     avg = sum(_json.loads(f.read_text())["cost_usd"] for f in done) / len(done)
                     if budget.by_model.get(spec.id, 0.0) + avg > args.per_model_cap:
-                        print(f"SKIP {spec.label} seed {seed}: next run would exceed ${args.per_model_cap:.2f} model cap")
+                        print(
+                            f"SKIP {spec.label} seed {seed}: next run would exceed ${args.per_model_cap:.2f} model cap"
+                        )
                         return
                 try:
                     res = await run_llm(client, spec, seed, budget, out)
@@ -61,7 +64,14 @@ async def main(args):
 
         # seed-major order: every model gets seed 1000 before any model gets seed 1001,
         # so if the budget runs out we still have balanced data
-        await asyncio.gather(*(one(spec, seed) for i, seed in enumerate(seeds) for spec in specs if spec.max_seeds is None or i < spec.max_seeds))
+        await asyncio.gather(
+            *(
+                one(spec, seed)
+                for i, seed in enumerate(seeds)
+                for spec in specs
+                if spec.max_seeds is None or i < spec.max_seeds
+            )
+        )
     print(f"Done. Total spent: ${budget.spent:.2f}")
 
 
