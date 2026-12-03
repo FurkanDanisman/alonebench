@@ -82,7 +82,11 @@
     renderLeaderboard(agents, "mean", data);
     seg("lb", (v) => renderLeaderboard(agents, v, data));
     renderFindings(agents, data);
-    renderTests(data.tests);
+    {
+      const llm = agents.filter((a) => a.kind === "llm").sort((a, b) => b.mean - a.mean);
+      const rest = llm.slice(1).map((a) => a.mean);
+      renderTests(data.tests, llm[0].agent, [fmt(Math.min(...rest)), fmt(Math.max(...rest))]);
+    }
     renderTrail(agents, data);
     let rw = 0;
     window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => renderTrail(agents, data), 150); });
@@ -199,26 +203,33 @@
     const cheapest = [...llm].sort((a, b) => a.cost_per_run - b.cost_per_run)[0];
     const spot = (data.spotlight || [])[0];
     const pct = (x) => `${Math.round(100 * x)}%`;
+    const others = llm.slice(1).map((a) => a.mean);
+    const fullYears = (a) => `${a.survived} of the ${a.runs} years`;
+    const expensive = [...llm].sort((a, b) => b.cost_per_run - a.cost_per_run)[0];
+    const cheaperAndBetter = llm.filter((a) => a.cost_per_run < expensive.cost_per_run / 2 && a.mean >= expensive.mean).length;
     const items = [
-      `<b>No model comes close to the expert checklist.</b> The best model, ${icon(best, 18)} ${esc(best.agent)}, survives ${fmt(best.mean)} days on average (95% interval ${fmt(best.ci[0])}–${fmt(best.ci[1])}). The expert heuristic survives ${fmt(heur.mean)} days and the lookahead oracle ${fmt(orc.mean)}. None of the ${llm.length} models survived the full year in any of its ${runs.length / llm.length} runs, while the two baselines each did in two of five.`,
-      `<b>Models die in the first weeks of winter.</b> ${pct(winterDeaths / runs.length)} of all model runs end in December or January, and ${pct(cold / runs.length)} end in starvation or hypothermia. Most models average between ${fmt(Math.min(...llm.slice(1).map((a) => a.mean)))} and ${fmt(Math.max(...llm.slice(1).map((a) => a.mean)))} days, much closer to random play (${fmt(rnd.mean)} days) than to the expert.`,
-      `<b>They know the answers but do not plan.</b> The models handled ${pct(Math.min(...em))} to ${pct(Math.max(...em))} of scored emergencies correctly, as often as the expert heuristic (${pct(heur.emergency_correct)}). What they fail at is preparation: they do not stock enough food and firewood in the autumn, so the first cold snap kills them.`,
-      `<b>Cost does not predict survival.</b> The best model, ${esc(best.agent)}, ${best === cheapest ? "is also the cheapest" : "is among the cheapest"} at $${best.cost_per_run.toFixed(2)} per run.` +
-        (spot ? ` Claude Opus 5.5 cost $${spot.cost.toFixed(2)} for a single run and survived ${spot.days} days, second among models in that year; one run is not enough to rank it.` : ""),
-      `<b>The benchmark is not saturated.</b> The oracle shows that more than ${fmt(orc.mean)} days is possible on these years, more than ${fmt(orc.mean - best.mean)} days beyond the best model. With five runs per model, the order inside the middle group is uncertain; see the intervals in the leaderboard.`,
+      `<b>Models are far from the strongest strategies.</b> Most models survive between ${fmt(Math.min(...others))} and ${fmt(Math.max(...others))} days on average, and the best model, ${icon(best, 18)} ${esc(best.agent)}, survives ${fmt(best.mean)} days (95% interval ${fmt(best.ci[0])}–${fmt(best.ci[1])}). We compare them with two reference strategies, described in <a href="#ceiling">Where's the ceiling?</a> The expert heuristic is a hand-written checklist that follows standard survival advice, and it survives ${fmt(heur.mean)} days on average. The lookahead oracle can see the hidden state and simulates the coming days before each choice, and it survives ${fmt(orc.mean)} days. None of the ${llm.length} models survived the full year in any of its ${runs.length / llm.length} runs, while ${heur.survived === orc.survived ? `each reference strategy survived the full year in ${fullYears(heur)}` : `the expert heuristic survived the full year in ${fullYears(heur)} and the oracle in ${fullYears(orc)}`}.`,
+      `<b>Models die in the first weeks of winter.</b> ${pct(winterDeaths / runs.length)} of all model runs end in December or January, and ${cold === runs.length ? `every one of the ${runs.length} model runs ends` : `${cold} of the ${runs.length} model runs end`} in starvation or hypothermia. In terms of days survived, the models are closer to random play (${fmt(rnd.mean)} days) than to the expert heuristic (${fmt(heur.mean)} days).`,
+      `<b>Models are not well prepared for the future.</b> The models chose the correct response in ${pct(Math.min(...em))} to ${pct(Math.max(...em))} of emergencies, about as often as the expert heuristic. So they know what to do when something goes wrong. What they fail at is preparation. They do not stock enough food and firewood in the autumn, and the first cold snap of winter kills them.`,
+      `<b>Performance does not necessarily increase with cost.</b> The best model, ${esc(best.agent)}, ${best === cheapest ? "is also the cheapest one" : "is among the cheapest"}, at $${best.cost_per_run.toFixed(2)} per run. The most expensive ranked model, ${esc(expensive.agent)}, costs $${expensive.cost_per_run.toFixed(2)} per run and survives ${fmt(expensive.mean)} days on average${cheaperAndBetter >= 2 ? ", which is no better than several models that cost much less" : ""}.` +
+        (spot ? ` ${esc(spot.agent)} cost $${spot.cost.toFixed(2)} for a single run and survived ${spot.days} days.` : ""),
+      `<b>The benchmark is not saturated.</b> The oracle survives ${fmt(orc.mean - best.mean)} days longer than the best model on average, and it still dies in ${orc.runs - orc.survived} of the ${orc.runs} years. This leaves a lot of room for better agents.`,
     ];
     el.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
   }
 
   // What the paired t-tests on shared years can and cannot separate
-  function renderTests(t) {
+  function renderTests(t, best, range) {
     const el = document.getElementById("testsText");
     if (!el || !t || !t.oracle) return;
     const n = t.n_models;
+    const below = t.oracle.below === n && t.heuristic.below === n;
     el.textContent =
-      `Paired t-tests on the shared years (5% level) give a clear picture at the top and bottom: all ${n} models survive fewer days than the oracle (${t.oracle.sig} of ${n} significant), ` +
-      `all ${t.heuristic.below} average fewer than the expert heuristic (${t.heuristic.sig} significant; the heuristic's own spread from 130 to 365 days makes single comparisons noisy), ` +
-      `and ${t.random.sig} of ${n} are significantly better than random play. Between models the ranking is much less certain: only ${t.pairs.sig} of ${t.pairs.total} model pairs differ significantly, about what chance alone would produce, so the order inside the group from roughly 100 to 120 days should not be read as a ranking. More evaluation years would narrow these intervals.`;
+      `When we compare every pair of models on the same years, only ${t.pairs.sig} of the ${t.pairs.total} pairs are significantly different. ` +
+      `So the order of the models between ${range[0]} and ${range[1]} days should not be read as a ranking. ` +
+      `What the results do show is that ${best} is ahead of the main group, ` +
+      (below ? "every model survives fewer days than both reference strategies, " : "") +
+      `and ${t.random.sig} of the ${n} models are significantly better than random play.`;
   }
 
   // ---------- the trail: how far each agent walked into the year ----------
