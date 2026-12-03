@@ -87,8 +87,6 @@
     let rw = 0;
     window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => renderTrail(agents, data), 150); });
     renderCost(agents);
-    byName = Object.fromEntries(agents.map((a) => [a.agent, a]));
-    renderPaired(data.paired);
     renderDiagram();
     renderStats(agents, data);
     renderPrompts(data.prompts);
@@ -514,15 +512,7 @@
     iconLegend(document.getElementById("costLegend"), llm, { onHover: (n) => { hi = n; chart.draw(); } });
   }
 
-  let byName = {};
-  function renderPaired(rows) {
-    document.querySelector("#pairedTable tbody").innerHTML = rows
-      .map(
-        (r) => `<tr><td><span class="nm">${icon(byName[r.a], 20)}${esc(r.a)}</span></td><td><span class="nm">${icon(byName[r.b], 20)}${esc(r.b)}</span></td><td class="num">${r.diff >= 0 ? "+" : ""}${fmt(r.diff, 1)}</td>
-        <td class="num">${fmt(r.paired_se, 1)}</td><td class="num hide-sm">${fmt(r.unpaired_se, 1)}</td><td class="num">${r.wins}/${r.ties}/${r.n - r.wins - r.ties}</td></tr>`
-      )
-      .join("");
-  }
+
 
   function renderDiagram() {
     document.getElementById("diagram").innerHTML = `

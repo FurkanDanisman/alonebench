@@ -116,12 +116,6 @@
     <p class="caption">Cost is the actual OpenRouter charge reported per call, averaged over runs. Agents that die early make fewer calls, so they are cheaper.</p>
   </section>
 
-  <section class="block" id="paired">
-    <div class="block-head"><div><h2>Same year, different fates</h2><div class="sub">Paired comparisons on shared seeds</div></div></div>
-    <p>Each seed fixes the weather, the storms, the ice and every random draw. So all agents live through the same simulated years, and two agents that make the same choice on the same day get the same outcome. Comparing agents seed by seed removes most of the luck, and the paired standard error is much smaller than the unpaired one.</p>
-    <div class="tscroll"><table class="lb compact" id="pairedTable"><thead><tr><th>Higher</th><th>Lower</th><th class="num">Δ days</th><th class="num">Paired SE</th><th class="num hide-sm">Unpaired SE</th><th class="num">W/T/L</th></tr></thead><tbody></tbody></table></div>
-  </section>
-
   <section class="block prose" id="how">
     <h2>How AloneBench works</h2>
     <p>The agent salvaged a folding knife, a hatchet, a pot, a lighter with about twenty strikes, a small fishing kit, 15&nbsp;m of paracord, an emergency blanket and two energy bars. No rescue is coming. Each turn it gets a status report and four options, and answers with a short reason, a letter, and an updated journal that it sees again the next day.</p>
@@ -174,7 +168,7 @@
   <section class="block prose" id="related">
     <h2>Related work</h2>
     <p>Text games have long been used to test agents. TextWorld generates text adventures from templates (<a class="cite" href="#ref-cote2018">Côté et al. 2018</a>), and Jericho evaluates agents on human-written interactive fiction (<a class="cite" href="#ref-hausknecht2020">Hausknecht et al. 2020</a>). Crafter measures a broad set of survival skills in a two-dimensional open world (<a class="cite" href="#ref-hafner2022">Hafner 2022</a>). For language models, SmartPlay (<a class="cite" href="#ref-wu2024smartplay">Wu et al. 2024</a>), AgentBench (<a class="cite" href="#ref-liu2024agentbench">Liu et al. 2024</a>) and BALROG (<a class="cite" href="#ref-paglieri2025balrog">Paglieri et al. 2025</a>) collect games and environments in which a model acts over many steps. Vending-Bench is the closest in spirit: one simple decision at a time, scored on how long the agent keeps a business running (<a class="cite" href="#ref-backlund2025">Backlund and Petersson 2025</a>; <a class="cite" href="#ref-vendingbench2">Andon Labs 2025</a>).</p>
-    <p>AloneBench differs from these in three ways. Its state is hidden and described only in words, so an agent has to infer how close it is to death. Its outcomes are driven by a calibrated physical model (climate, lake ice, energy balance) rather than by game rules. And its score is a survival time, which allows the methods of survival analysis, including Kaplan–Meier curves and paired comparisons on shared seeds. We designed and documented the benchmark following the BetterBench checklist (<a class="cite" href="#ref-reuel2024">Reuel et al. 2024</a>).</p>
+    <p>AloneBench differs from these in three ways. Its state is hidden and described only in words, so an agent has to infer how close it is to death. Its outcomes are driven by a calibrated physical model (climate, lake ice, energy balance) rather than by game rules. And its score is a survival time, which allows the methods of survival analysis, such as the restricted mean survival time and paired comparisons on shared seeds. We designed and documented the benchmark following the BetterBench checklist (<a class="cite" href="#ref-reuel2024">Reuel et al. 2024</a>).</p>
   </section>
 
   <section class="block prose" id="card">

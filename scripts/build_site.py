@@ -110,31 +110,6 @@ def agent_rows(df, turns):
     return rows
 
 
-def paired_table(df, rows):
-    piv = df.pivot_table(index="seed", columns="agent", values="days")
-    order = [r["agent"] for r in rows]
-    out = []
-    for a, b in zip(order, order[1:]):
-        both = piv[[a, b]].dropna()
-        if len(both) < 2:
-            continue
-        d = both[a] - both[b]
-        n = len(d)
-        out.append(
-            {
-                "a": a,
-                "b": b,
-                "n": n,
-                "diff": float(d.mean()),
-                "paired_se": float(d.std(ddof=1) / math.sqrt(n)),
-                "unpaired_se": float(math.sqrt(both[a].var(ddof=1) / n + both[b].var(ddof=1) / n)),
-                "wins": int((d > 0).sum()),
-                "ties": int((d == 0).sum()),
-            }
-        )
-    return out
-
-
 def stories(turns, rows, k_per_agent=1):
     """The last few turns before death for runs that ended in an emergency, for the transcript section."""
     out = []
@@ -286,7 +261,6 @@ def main():
     rows = agent_rows(df, turns)
     data = {
         "agents": rows,
-        "paired": paired_table(df, rows),
         "stories": stories(turns, rows),
         "prompts": example_prompts(),
         "n_seeds": int(df.seed.nunique()),
