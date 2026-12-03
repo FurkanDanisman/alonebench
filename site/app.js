@@ -82,6 +82,7 @@
     renderLeaderboard(agents, "mean", data);
     seg("lb", (v) => renderLeaderboard(agents, v, data));
     renderFindings(agents, data);
+    renderInvalid(agents);
     {
       const llm = agents.filter((a) => a.kind === "llm").sort((a, b) => b.mean - a.mean);
       const rest = llm.slice(1).map((a) => a.mean);
@@ -216,6 +217,22 @@
       `<b>The benchmark is not saturated.</b> The oracle survives ${fmt(orc.mean - best.mean)} days longer than the best model on average, and it still dies in ${orc.runs - orc.survived} of the ${orc.runs} years. This leaves a lot of room for better agents.`,
     ];
     el.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+  }
+
+  // How often a model's reply could not be read even after a retry (then a random option was used)
+  function renderInvalid(agents) {
+    const el = document.getElementById("invalidText");
+    const llm = agents.filter((a) => a.kind === "llm");
+    if (!el || !llm.length) return;
+    const total = llm.reduce((s, a) => s + a.invalid, 0);
+    const decisions = Math.round(llm.reduce((s, a) => s + a.turns_per_run * a.runs, 0));
+    const hit = llm.filter((a) => a.invalid > 0).sort((a, b) => b.invalid - a.invalid);
+    const times = (n) => (n === 1 ? "once" : `${n} times`);
+    const list = hit.map((a) => `${a.agent} (${times(a.invalid)})`);
+    const joined = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0];
+    el.textContent = total
+      ? `This happened ${total} times out of ${decisions.toLocaleString("en-US")} decisions across all ranked runs, which is about ${(100 * total / decisions).toFixed(1)}% of decisions. It happened to ${hit.length === 4 ? "four" : hit.length} models, ${joined}, and never to the other ${llm.length - hit.length} models, so random choices have almost no effect on the results.`
+      : `This never happened in any of the ${decisions.toLocaleString("en-US")} decisions across all ranked runs.`;
   }
 
   // What the paired t-tests on shared years can and cannot separate
