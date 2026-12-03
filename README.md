@@ -9,6 +9,30 @@ from a deterministic, seeded simulator, so every model lives through the same 10
 
 STA2453 (University of Toronto) Assignment III.
 
+## Run it on your model
+
+```bash
+pip install git+https://github.com/FurkanDanisman/alonebench   # Python 3.12+
+export OPENROUTER_API_KEY=sk-or-...
+alonebench run --model openai/gpt-6-luna      # the 5 official seeds
+alonebench score
+```
+
+Any OpenAI-compatible endpoint works: `--base-url https://api.openai.com/v1 --api-key-env OPENAI_API_KEY`,
+or a local server such as Ollama: `--base-url http://localhost:11434/v1 --api-key-env NONE`.
+Your own agent loop:
+
+```python
+from alonebench import AloneBench, EVAL_SEEDS
+env = AloneBench(seed=1000)
+while not env.done:
+    env.act(my_model(env.system_prompt, env.prompt))   # raw REASON/CHOICE/JOURNAL text, a letter, or an index
+print(env.days_survived, env.cause)
+```
+
+Other commands: `alonebench play` (play it yourself), `alonebench prompt` (see exactly what the agent sees).
+To add a model to the leaderboard, open a pull request with its result folder under `results/runs/`.
+
 ## Layout
 
 | Path | What |

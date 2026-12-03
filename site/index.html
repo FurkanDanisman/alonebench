@@ -18,6 +18,7 @@
     <div class="nav-links">
       <a href="#leaderboard">Leaderboard</a>
       <a href="#how">How it works</a>
+      <a href="#run">Run it</a>
       <a href="replay/index.html?mode=play" class="nav-cta">Play</a>
     </div>
   </div>
@@ -88,6 +89,16 @@
       <p>Play AloneBench in your browser with exactly what the models see: the same status report, the same four options, the same year. Your run is saved in the benchmark's log format, so it can sit on the leaderboard as a human baseline.</p>
       <div class="btns"><a class="btn" href="replay/index.html?mode=play">Play it yourself</a><a class="btn ghost" href="replay/index.html">Watch any run</a></div>
     </div>
+  </section>
+
+  <section class="block prose" id="run">
+    <h2>Run AloneBench on your model</h2>
+    <p>The whole benchmark runs on your machine. It works with any OpenAI-compatible API (OpenRouter, OpenAI, Together, vLLM, Ollama, and many others) and takes one command. A full run is 5 official seeds; small models cost a few cents.</p>
+    <div class="tabs" data-target="run">
+      <button data-v="openrouter" class="on">OpenRouter</button><button data-v="openai">Any OpenAI-compatible API</button><button data-v="local">Local model</button><button data-v="python">Python API</button>
+    </div>
+    <div class="citation"><button class="copy" data-copy="runBox">Copy</button><pre class="code" id="runBox"></pre></div>
+    <p class="caption">Results are written as one JSON log per seed: every option shown, the choice, the reasoning, the journal and the full hidden state. <code>alonebench score</code> prints mean days ± SE next to the reference baselines. To add your model to the leaderboard, open a pull request with the folder of logs on <a href="https://github.com/FurkanDanisman/alonebench">GitHub</a>.</p>
   </section>
 
   <section class="block" id="causes">

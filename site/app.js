@@ -351,6 +351,58 @@
       .join("");
   }
 
+  // "Run it on your model" snippets
+  const REPO = "git+https://github.com/FurkanDanisman/alonebench";
+  const RUN = {
+    openrouter: `# 1. install (Python 3.12+)
+pip install ${REPO}
+
+# 2. your key
+export OPENROUTER_API_KEY=sk-or-...
+
+# 3. run the 5 official seeds and print the score
+alonebench run --model openai/gpt-6-luna
+alonebench score`,
+    openai: `pip install ${REPO}
+
+# any OpenAI-compatible endpoint: OpenAI, Together, Groq, Fireworks, vLLM, ...
+export OPENAI_API_KEY=sk-...
+alonebench run --model gpt-4.1-mini \\
+  --base-url https://api.openai.com/v1 \\
+  --api-key-env OPENAI_API_KEY \\
+  --price-in 0.40 --price-out 1.60      # optional, for cost tracking
+
+alonebench score`,
+    local: `pip install ${REPO}
+
+# e.g. Ollama (ollama serve) or a vLLM server; no key needed
+alonebench run --model llama3.1:8b \\
+  --base-url http://localhost:11434/v1 \\
+  --api-key-env NONE --concurrency 1
+
+alonebench score`,
+    python: `from alonebench import AloneBench, EVAL_SEEDS
+
+for seed in EVAL_SEEDS:                      # the 5 official seeds
+    env = AloneBench(seed=seed, agent="my-agent")
+    while not env.done:
+        # your model sees exactly what the leaderboard models see
+        reply = my_model(system=env.system_prompt, user=env.prompt)
+        env.act(reply)          # raw "REASON/CHOICE/JOURNAL" text, a letter, or an index
+    print(seed, env.days_survived, env.cause)
+    env.save(f"results/my-agent/seed{seed}.json")`,
+  };
+  const runBox = document.getElementById("runBox");
+  runBox.textContent = RUN.openrouter;
+  seg("run", (v) => { runBox.textContent = RUN[v]; });
+  document.querySelectorAll("[data-copy]").forEach((b) => {
+    b.onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById(b.dataset.copy).textContent);
+      b.textContent = "Copied";
+      setTimeout(() => (b.textContent = "Copy"), 1500);
+    };
+  });
+
   document.getElementById("copyCite").onclick = () => {
     navigator.clipboard?.writeText(document.getElementById("citeText").textContent);
     document.getElementById("copyCite").textContent = "Copied";

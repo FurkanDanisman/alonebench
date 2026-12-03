@@ -74,6 +74,12 @@ def load_runs() -> tuple[pd.DataFrame, dict]:
         )
         turns[(d["agent"], d["seed"])] = d["turns"]
     df = pd.DataFrame(rows)
+    # Only show models once they have completed every official seed (pilots and partial runs are left out).
+    from alonebench.env import EVAL_SEEDS
+
+    complete = {a for a, g in df[df.kind == "llm"].groupby("agent") if set(EVAL_SEEDS) <= set(g.seed)}
+    df = df[(df.kind != "llm") | df.agent.isin(complete)].reset_index(drop=True)
+    turns = {k: v for k, v in turns.items() if k[0] in set(df.agent)}
     # Compare everyone on the same years: if models have been run, keep only seeds they all share.
     llm = df[df.kind == "llm"]
     if len(llm):
