@@ -22,7 +22,7 @@ STA2453 (University of Toronto) Assignment III.
 | `scripts/` | run baselines, run models, play it yourself, build replay data, record trailer |
 | `analysis/analyze.py` | leaderboard, Kaplan–Meier, paired comparisons, diagnostics → `analysis/out/` |
 | `replay/` | the game-style replay viewer (static HTML/canvas) |
-| `*.qmd`, `_quarto.yml` | the website (rendered into `docs/` for GitHub Pages) |
+| `site/` | the results page (single page, built into `docs/` for GitHub Pages by `scripts/build_site.py`) |
 | `results/runs/` | every run log: options shown, choice, reason, journal, outcome, full state |
 
 ## Run it
@@ -33,5 +33,6 @@ make baselines                                   # random, heuristic, oracle on 
 echo "OPENROUTER_API_KEY=sk-or-..." > .env
 uv run python scripts/run_models.py --budget 20  # resumable, hard spending cap
 make all                                         # analysis + replay data + website
+make serve                                       # open http://localhost:8000
 uv run python scripts/play.py --seed 1000 --name me   # human baseline
 ```

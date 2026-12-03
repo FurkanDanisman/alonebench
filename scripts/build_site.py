@@ -1,0 +1,177 @@
+"""Build the static website into docs/ (GitHub Pages).
+
+    uv run python scripts/build_site.py
+
+Reads every run in results/runs/, computes the page data (site/data.json is written into docs/),
+and copies site/ and replay/ into docs/.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "analysis"))
+from analyze import ACCEPTABLE, bootstrap_ci, kaplan_meier, load_runs  # noqa: E402
+
+from taigabench.policies import heuristic_policy  # noqa: E402
+from taigabench.sim import Game  # noqa: E402
+from taigabench.text import SYSTEM_PROMPT, render_user_prompt  # noqa: E402
+
+DOCS = ROOT / "docs"
+PROVIDERS = {
+    "anthropic": "Anthropic",
+    "openai": "OpenAI",
+    "google": "Google",
+    "deepseek": "DeepSeek",
+    "qwen": "Qwen",
+    "z-ai": "Z.ai",
+    "meta": "Meta",
+    "mistralai": "Mistral",
+    "xiaomi": "Xiaomi",
+    "baseline": "Baseline",
+    "human": "Human",
+}
+
+
+def agent_rows(df, turns):
+    rows = []
+    for agent, g in df.groupby("agent"):
+        n = len(g)
+        days = g.days.tolist()
+        lo, hi = bootstrap_ci(days)
+        ev_ok = ev_n = 0
+        for (a, _), ts in turns.items():
+            if a != agent:
+                continue
+            for t in ts:
+                if t["kind"] == "event" and t["situation"] in ACCEPTABLE:
+                    ev_n += 1
+                    ev_ok += t["choice_id"] in ACCEPTABLE[t["situation"]]
+        causes = g[g.died].cause.value_counts().to_dict()
+        model = g.model.iloc[0]
+        rows.append(
+            {
+                "agent": agent,
+                "model": model,
+                "kind": g.kind.iloc[0],
+                "provider": PROVIDERS.get(model.split("/")[0], model.split("/")[0]),
+                "runs": n,
+                "mean": statistics.mean(days),
+                "se": statistics.stdev(days) / math.sqrt(n) if n > 1 else None,
+                "ci": [lo, hi],
+                "median": statistics.median(days),
+                "survived": int((~g.died).sum()),
+                "causes": causes,
+                "top_cause": max(causes, key=causes.get) if causes else None,
+                "cost_per_run": float(g.cost.mean()),
+                "tokens_per_run": float((g.tokens_in + g.tokens_out).mean()),
+                "turns_per_run": float(g.n_turns.mean()),
+                "invalid": int(g.invalid.sum()),
+                "emergency_correct": ev_ok / ev_n if ev_n else None,
+                "km": kaplan_meier(days, g.died.tolist()),
+            }
+        )
+    rows.sort(key=lambda r: -r["mean"])
+    return rows
+
+
+def paired_table(df, rows):
+    piv = df.pivot_table(index="seed", columns="agent", values="days")
+    order = [r["agent"] for r in rows]
+    out = []
+    for a, b in zip(order, order[1:]):
+        both = piv[[a, b]].dropna()
+        if len(both) < 2:
+            continue
+        d = both[a] - both[b]
+        n = len(d)
+        out.append(
+            {
+                "a": a,
+                "b": b,
+                "n": n,
+                "diff": float(d.mean()),
+                "paired_se": float(d.std(ddof=1) / math.sqrt(n)),
+                "unpaired_se": float(math.sqrt(both[a].var(ddof=1) / n + both[b].var(ddof=1) / n)),
+                "wins": int((d > 0).sum()),
+                "ties": int((d == 0).sum()),
+            }
+        )
+    return out
+
+
+def stories(turns, rows, k_per_agent=1):
+    """The last few turns before death for runs that ended in an emergency, for the transcript section."""
+    out = []
+    kinds = {r["agent"]: r["kind"] for r in rows}
+    for (agent, seed), ts in sorted(turns.items()):
+        if not ts or ts[-1]["alive"]:
+            continue
+        if sum(1 for s in out if s["agent"] == agent) >= k_per_agent:
+            continue
+        tail = ts[-4:]
+        out.append(
+            {
+                "agent": agent,
+                "kind": kinds[agent],
+                "seed": seed,
+                "day": ts[-1]["day"] + 1,
+                "cause": ts[-1]["cause"],
+                "turns": [
+                    {
+                        "day": t["day"] + 1,
+                        "date": t["date"],
+                        "intro": t["intro"],
+                        "options": [o["text"] for o in t["options"]],
+                        "choice": t["choice"],
+                        "reason": t.get("reason", ""),
+                        "outcome": t["outcome"],
+                        "notes": t["notes"],
+                    }
+                    for t in tail
+                ],
+            }
+        )
+    return out
+
+
+def example_prompts():
+    g = Game(1000)
+    day1 = render_user_prompt(g, "")
+    while g.s.day < 130 and not g.done:
+        g.step(heuristic_policy(g))
+    winter = render_user_prompt(g, "Shelter done. Keep 10+ days of wood. Check snares every 3 days. Only fish the ice once it booms.")
+    return {"system": SYSTEM_PROMPT, "day1": day1, "winter": winter}
+
+
+def main():
+    df, turns = load_runs()
+    rows = agent_rows(df, turns)
+    data = {
+        "agents": rows,
+        "paired": paired_table(df, rows),
+        "stories": stories(turns, rows),
+        "prompts": example_prompts(),
+        "n_seeds": int(df.seed.nunique()),
+        "seeds": sorted(int(s) for s in df.seed.unique()),
+        "has_llm_runs": bool((df.kind == "llm").any()),
+        "total_cost": float(df.cost.sum()),
+    }
+    if DOCS.exists():
+        shutil.rmtree(DOCS)
+    shutil.copytree(ROOT / "site", DOCS)
+    if (ROOT / "replay").exists():
+        shutil.copytree(ROOT / "replay", DOCS / "replay")
+    (DOCS / "data.json").write_text(json.dumps(data))
+    (DOCS / ".nojekyll").write_text("")
+    print(f"Built docs/ with {len(rows)} agents, {len(df)} runs.")
+
+
+if __name__ == "__main__":
+    main()
