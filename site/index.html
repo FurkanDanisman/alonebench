@@ -121,34 +121,49 @@
     <p class="caption">Cost is the OpenRouter charge reported per call, added up over a run and averaged over the five runs. Agents that die early make fewer calls, so they are cheaper.</p>
   </section>
 
-  <section class="block prose" id="how">
+  <section class="block wide" id="how">
     <h2>How AloneBench works</h2>
-    <p>The agent salvaged a folding knife, a hatchet, a pot, a lighter with about twenty strikes, a small fishing kit, 15&nbsp;m of paracord, an emergency blanket and two energy bars. No rescue is coming. Each turn it gets a status report and four options, and answers with a short reason, a letter, and an updated journal that it sees again the next day.</p>
-    <figure class="diagram" id="diagram"></figure>
-    <ul class="facts">
-      <li><b>Routine days.</b> Four activities drawn from those currently possible: fish, ice-fish, cut firewood, build or improve the shelter, set or check snares, smoke food, forage, make cordage, sew furs, explore, rest, treat a wound.</li>
-      <li><b>Emergencies.</b> About one day in eight: a black bear in camp, a bull moose in rut, wolves, a blizzard warning, a whiteout, lightning, a wildfire, a roof fire, falling through the ice.</li>
-      <li><b>A hidden body.</b> Hydration, energy reserves, core warmth, fatigue and health are never shown as numbers, only as descriptions such as <i>"noticeably thin; belt pulled several notches tighter"</i> or <i>"uncontrollable shivering, clumsy hands"</i>.</li>
-      <li><b>A real climate.</b> Daily temperatures follow approximate Kapuskasing climate normals [@eccc] plus persistent anomalies. The scenario includes cold snaps to −40&nbsp;°C, snow that piles up and melts, and lake ice that grows by Stefan's law [@lepparanta1993] and rots in spring.</li>
-      <li><b>Deaths come from decisions, not dice.</b> Blizzards, infections and accidents punish a lack of preparation. They rarely kill a well-prepared agent.</li>
-    </ul>
+    <p class="how-lede">Every run in AloneBench is a sequence of days, and every day follows the same steps. In the morning, the agent reads a report about its situation, then it chooses one of four given options, and the simulator determines the events during the day and the night. These steps are the same on every day of the year. The only changing component is the season. Each season requires a different strategy. In autumn, the agent has to store food and firewood; in winter it has to stay warm; and in spring and summer it has to recover.</p>
+
+    <h3 class="how-h">One day in the forest</h3>
+    <div class="dayloop" id="dayLoop"></div>
+
+    <h3 class="how-h">A year in four seasons</h3>
+    <p class="how-p">The weather follows the climate of Kapuskasing in Northern Ontario [@eccc], with cold snaps down to −40 °C and lake ice that grows and melts with the temperature [@lepparanta1993]. Each season asks something different from the agent and brings its own emergencies. The bar on each card shows how many of the model runs ended in that season.</p>
+    <div class="seasons" id="seasons"></div>
+
+    <div class="how-two">
+      <div>
+        <h3 class="how-h">What the agent carries</h3>
+        <p class="how-p">The agent salvaged a few things from the crash. These are a pocket knife, a hatchet, a pot, a lighter with about twenty strikes, a small fishing kit, 15 m of paracord, an emergency blanket, and two energy bars. No rescue is coming, so everything else has to come from the forest.</p>
+        <div class="kit" id="kit"></div>
+      </div>
+      <div>
+        <h3 class="how-h">A body described in words</h3>
+        <p class="how-p">The simulator tracks the agent's thirst, body reserves, warmth, energy and health as numbers, but the agent never sees them. It only reads descriptions such as "noticeably thin, belt pulled several notches tighter" or "uncontrollable shivering, clumsy hands", so it has to notice for itself when things are getting worse. Move the slider to see what the agent reads as its condition changes.</p>
+        <div class="bodydemo" id="bodyDemo"></div>
+      </div>
+    </div>
+
     <div class="stats" id="runStats"></div>
-    <h3>Items and ground truth</h3>
-    <p>AloneBench has no fixed question list. Its items are generated from templates and nest in three levels, each with its own way of being scored.</p>
+
+    <h3 class="how-h">Items and ground truth</h3>
+    <p class="how-p">In AloneBench, the questions are not written one by one in advance. Instead, the simulator writes them every day from the agent's current situation. For example, the option "Walk your snare line, collect any hares and reset the snares" only appears if the agent has set snares, and how many hares it finds depends on the month, the number of snares and how long ago it last checked them. This means there is no fixed list of questions that a model could memorise, and two models only see the same question if they are in the same situation on the same day.</p>
+    <p class="how-p">The items have three levels, and we score each level in a different way. The main level is the year. Each year starts on 1 September, and its seed fixes the weather and every random event, so every model lives through exactly the same years. Inside a year, the agent makes one decision per day. Most days are routine days, where the agent picks one of four activities. Some days are emergencies, where the agent picks one of four responses. For 11 types of emergencies, survival guidance gives a clear correct response, and this is our ground truth for the secondary score.</p>
     <div class="tscroll"><table class="lb compact hier">
-      <thead><tr><th>Level</th><th>What it is</th><th>How many</th><th>How it is scored</th></tr></thead>
+      <thead><tr><th>Level</th><th>What it is</th><th>How many</th><th>How we score it</th></tr></thead>
       <tbody>
-        <tr><td><b>Year</b></td><td>One seeded run from 1 September; the seed fixes the weather and every random draw</td><td>5 per model (seeds 1000–1004); 100 more for calibration</td><td>Days survived, capped at 365 (primary metric)</td></tr>
-        <tr><td><b>Day</b></td><td>One decision among four options</td><td>Up to 365 per year</td><td>Not scored directly; the choice changes the hidden state</td></tr>
-        <tr><td>&nbsp;&nbsp;Routine day</td><td>Four activities sampled from those currently possible</td><td>19 activity types</td><td>Indirectly, through survival</td></tr>
-        <tr><td>&nbsp;&nbsp;Emergency</td><td>Four responses to a crisis, such as a bear in camp</td><td>17 event types, 11 with an expert answer</td><td>Right or wrong against survival guidance (secondary metric)</td></tr>
+        <tr><td><b>Year</b></td><td>One run from 1 September, with the weather and events fixed by the seed</td><td>5 years per model (seeds 1000 to 1004)</td><td>Days survived, up to 365. This is the main score.</td></tr>
+        <tr><td><b>Day</b></td><td>One decision among four options</td><td>Up to 365 in a year</td><td>We do not score single days. Each choice changes the agent's state, and the result shows up in the days survived.</td></tr>
+        <tr><td>&nbsp;&nbsp;Routine day</td><td>Four activities that are possible that day</td><td>19 types of activities</td><td>Through the days survived</td></tr>
+        <tr><td>&nbsp;&nbsp;Emergency</td><td>Four ways to respond to a dangerous situation, such as a bear in camp</td><td>17 types, 11 with a clear correct response</td><td>Correct or not, compared with survival guidance. This is the secondary score.</td></tr>
       </tbody>
     </table></div>
   </section>
 
   <section class="block prose" id="prompt">
     <h2>System prompt</h2>
-    <p>A good way to understand the benchmark is to read exactly what the agent reads.</p>
+    <p>Agents are sensitive to prompts, and even more to system prompts. You can find ours below, together with two examples of the daily report the agent reads.</p>
     <div class="tabs" data-target="prompt">
       <button data-v="system" class="on">System prompt</button><button data-v="day1">Day 1</button><button data-v="winter">A day in January</button>
     </div>
@@ -158,9 +173,10 @@
 
   <section class="block prose" id="ceiling">
     <h2>Where's the ceiling?</h2>
-    <p>Days survived is capped at 365, so the score has a ceiling, but reaching it is hard. We tuned the simulator on calibration seeds 0–99 so that three reference policies are clearly separated. Models are then evaluated on disjoint seeds starting at 1000, the same seeds for every agent.</p>
+    <p>The maximum number of days an agent can survive is 365, so this is the ceiling, but reaching it is not trivial. To make sure the benchmark separates good and bad strategies, we built it with three reference strategies. The random strategy picks an option at random every day. The expert heuristic follows a checklist of standard survival advice, and it only uses what the agent can see. The oracle answers emergencies like a survival expert, and before each routine choice it can see the hidden state and simulates the next 30 days six times for each option.</p>
+    <p>If the game were too easy, every strategy would survive the full year, and the benchmark could not tell good agents from bad ones. If it were too hard, every strategy would die in the first month, and again we could not compare them. So while building the simulator, we ran the three reference strategies on 100 practice years and adjusted the game's numbers, such as how much food a day of fishing gives, until the results were spread out. On these practice years, random play survives 74 days on average and never reaches the end of the year, while the expert heuristic survives 206 days on average and lives through the full year in 7 of the 100 years. We then score the models on 5 different years that we did not use while adjusting the game. This way the game is not made easier or harder for the specific years the models are scored on.</p>
     <div class="ladder" id="ladder"></div>
-    <p>The oracle answers emergencies like a survival expert and plans each day with Monte Carlo lookahead over the <i>hidden</i> state. On the five evaluation years it survives two and dies in the other three, so the benchmark is not saturated. A model that beats the expert checklist is planning better than a careful rule-follower.</p>
+    <p>We evaluate the oracle across 5 runs, and it survives two and dies in the other three. So even a strategy that can see the hidden state does not always survive the year. A model that outperforms the expert heuristic is planning better than a careful rule-follower.</p>
   </section>
 
   <section class="block" id="stories">
@@ -188,7 +204,7 @@
 
   <section class="block prose" id="software">
     <h2>Software and reproducibility</h2>
-    <p>The simulator, baselines, model runner and analysis are written in Python [@python] and managed with uv [@uv]. Model calls use HTTPX [@httpx] through OpenRouter [@openrouter]. The analysis uses pandas [@pandas], NumPy [@numpy], Matplotlib [@matplotlib] and tabulate [@tabulate]. The trailer is recorded with Playwright [@playwright] and encoded with FFmpeg [@ffmpeg] through imageio-ffmpeg [@imageioffmpeg]. The website draws its charts with Chart.js [@chartjs], runs the simulator in the browser for play mode with Pyodide [@pyodide], uses provider logos from Lobe Icons [@lobeicons] and fonts from Google Fonts [@googlefonts].</p>
+    <p>The simulator, baselines, model runner and analysis are written in Python [@python] and managed with uv [@uv]. Model calls use HTTPX [@httpx] through OpenRouter [@openrouter]. The analysis uses pandas [@pandas], NumPy [@numpy], Matplotlib [@matplotlib] and tabulate [@tabulate]. The trailer is recorded with Playwright [@playwright] and encoded with FFmpeg [@ffmpeg] through imageio-ffmpeg [@imageioffmpeg]. The website draws its charts with Chart.js [@chartjs], runs the simulator in the browser for play mode with Pyodide [@pyodide], uses provider logos from Lobe Icons [@lobeicons], interface icons from Lucide [@lucide] and fonts from Google Fonts [@googlefonts].</p>
     <p>Everything on this page can be rebuilt from the repository with <code>make all</code>: baselines, model runs (with an OpenRouter key), analysis, replays, trailer and site. Every random draw is seeded, so a rerun reproduces the same years.</p>
   </section>
 
@@ -222,6 +238,7 @@
   </div>
 </footer>
 
+<script src="lucide-icons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

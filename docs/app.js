@@ -91,7 +91,7 @@
     let rw = 0;
     window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => renderTrail(agents, data), 150); });
     renderCost(agents);
-    renderDiagram();
+    renderHow(agents, data);
     renderStats(agents, data);
     renderPrompts(data.prompts);
     renderLadder(agents);
@@ -230,6 +230,120 @@
       `What the results do show is that ${best} is ahead of the main group, ` +
       (below ? "every model survives fewer days than both reference strategies, " : "") +
       `and ${t.random.sig} of the ${n} models are significantly better than random play.`;
+  }
+
+  // ---------- "How AloneBench works": day loop, seasons, kit, body ----------
+  function ic(name, cls = "") {
+    const inner = (window.LUCIDE || {})[name] || "";
+    return `<svg class="lu ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  }
+
+  const SEASONS = [
+    {
+      key: "autumn", name: "Autumn", months: "September to November", span: [0, 91], icon: "leaf",
+      text: "The lake is open and fishing is at its best, and berries are still around in September. By November, both fish and berries become scarce. This is when the agent has to build a proper shelter, cut a large stock of firewood, store and smoke food, and set snares. Bears are also most active now, because they are fattening up before winter.",
+      dangers: [["paw-print", "a black bear in camp"], ["footprints", "a bull moose in rut"], ["flame", "a spark on the roof"], ["cherry", "unknown berries"]],
+    },
+    {
+      key: "winter", name: "Winter", months: "December to March", span: [91, 212], icon: "snowflake", showMin: true,
+      text: "The lake is frozen, so the agent can only fish through a hole in the ice, and foraging gives almost nothing. Keeping the fire going takes two to four armloads of wood per day, compared with about one in autumn. Snares become the main source of food. An agent that did not stock enough food and firewood in autumn usually dies in this season.",
+      dangers: [["cloud-snow", "blizzards"], ["paw-print", "wolves"], ["waves", "thin ice"], ["wind", "storm warnings"]],
+    },
+    {
+      key: "spring", name: "Spring", months: "April and May", span: [212, 273], icon: "sprout",
+      text: "The days get warmer, but food is still hard to find until the ice is gone, around mid-May. Before it melts, the ice becomes rotten, so walking or fishing on it can be deadly even when it still looks thick. The agent lives mostly on what is left of its stores and its snares.",
+      dangers: [["waves", "rotten ice"], ["paw-print", "a hungry bear"]],
+    },
+    {
+      key: "summer", name: "Summer", months: "June to August", span: [273, 366], icon: "sun",
+      text: "Food is easy to find again. Fishing is good, berries are everywhere in July and August, and the fire needs very little wood. An agent that reaches summer usually survives to the end of the year. The main dangers are lightning storms and blackflies.",
+      dangers: [["cloud-lightning", "lightning"], ["bug", "blackflies"], ["paw-print", "bears"]],
+    },
+  ];
+
+  // The exact words the game uses for each level of the hidden state (src/alonebench/text.py)
+  const BODY = [
+    ["droplets", "Thirst", [[70, "fine"], [45, "thirsty"], [25, "very thirsty, headache"], [0, "severely dehydrated: dizzy, dark urine, cracked lips"]]],
+    ["utensils", "Body", [[80, "well nourished"], [60, "leaner than when you arrived"], [42, "noticeably thin; belt pulled several notches tighter"], [25, "gaunt and weak; ribs showing"], [12, "emaciated; you get dizzy when you stand"], [0, "starving; you can barely stand"]]],
+    ["thermometer-snowflake", "Warmth", [[80, "warm enough"], [60, "chilled"], [40, "shivering hard"], [20, "uncontrollable shivering, clumsy hands"], [0, "strangely warm, drowsy and confused"]]],
+    ["battery-low", "Energy", [[70, "rested"], [45, "tired"], [25, "very tired"], [0, "exhausted"]]],
+    ["heart-pulse", "Health", [[85, "good"], [65, "some aches"], [45, "unwell"], [25, "poor, feverish and weak"], [0, "very poor, close to collapse"]]],
+  ];
+  const band = (v, bands) => (bands.find(([t]) => v >= t) || bands[bands.length - 1])[1];
+
+  function renderHow(agents, data) {
+    // one day: four stations from dawn to night
+    const day = document.getElementById("dayLoop");
+    if (day) {
+      const report = [["Day", "131 of 365, Saturday 9 January"], ["Weather", "very cold, around −5 °C"], ["Body", "leaner than when you arrived"], ["Firewood", "17 armloads"], ["Snares", "13 set, unchecked for 7 days"]];
+      const opts = [["tent", "Rest at camp"], ["rabbit", "Walk your snare line"], ["leaf", "Forage for frozen rose hips"], ["axe", "Cut and haul firewood"]];
+      const night = [["utensils", "eats"], ["droplets", "drinks"], ["flame", "burns wood"], ["thermometer-snowflake", "loses heat"], ["heart-pulse", "heals or worsens"], ["skull", "alive by morning?"]];
+      day.innerHTML = `
+        <div class="station s-dawn"><div class="st-top">${ic("sunrise", "st-ic")}<span class="st-time">Morning</span></div>
+          <h4>Morning report</h4>
+          <p>The agent reads how its body feels, what it has in camp, what happened in the last five days, and the journal it wrote for itself. Everything is in words, not numbers.</p>
+          <dl class="report">${report.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>
+        <div class="station s-day"><div class="st-top">${ic("sun", "st-ic")}<span class="st-time">Day</span></div>
+          <h4>Four options</h4>
+          <p>The options are drawn from what is possible that day, such as fishing, cutting firewood, checking snares or resting. On about one day in eight, an emergency replaces them, and the agent has to choose how to respond.</p>
+          <ol class="opts4">${opts.map(([i, t], k) => `<li class="${k === 1 ? "picked" : ""}"><b>${"ABCD"[k]}</b>${ic(i)}<span>${t}</span></li>`).join("")}</ol></div>
+        <div class="station s-dusk"><div class="st-top">${ic("sunset", "st-ic")}<span class="st-time">Evening</span></div>
+          <h4>The agent answers</h4>
+          <p>The agent gives a short reason, picks a letter, and updates its journal. The journal is shown back to it every morning, so it is the only way to remember a plan.</p>
+          <div class="reply"><div><span>REASON</span>Snares are unchecked for a week and food is low.</div><div><span>CHOICE</span>B</div><div><span>JOURNAL</span>Keep 10+ days of wood. Check snares every 3 days.</div></div></div>
+        <div class="station s-night"><div class="st-top">${ic("moon", "st-ic")}<span class="st-time">Night</span></div>
+          <h4>The night</h4>
+          <p>While the agent sleeps, the simulator runs the night. The agent eats from its food stores and drinks, the fire burns firewood, the cold takes away body heat, and wounds either heal or get worse. If the body gives out, the run ends there. Otherwise a new morning begins.</p>
+          <ul class="nightlist">${night.map(([i, t]) => `<li>${ic(i)}<span>${t}</span></li>`).join("")}</ul></div>
+        <div class="loopback">${ic("rotate-cw")}<span>next morning, the same steps again, for up to 365 days</span></div>`;
+    }
+
+    // seasons: temperatures from the evaluation years, deaths from the model runs
+    const sea = document.getElementById("seasons");
+    if (sea && data.season) {
+      const runs = agents.filter((a) => a.kind === "llm").flatMap((a) => a.per_run);
+      sea.innerHTML = SEASONS.map((S) => {
+        const [a, b] = S.span;
+        const temps = data.season.temp.slice(a, Math.min(b, 365));
+        const avg = temps.reduce((x, y) => x + y, 0) / temps.length;
+        const cold = Math.min(...data.season.tmin.slice(a, Math.min(b, 365)));
+        const died = runs.filter((r) => r[2] !== "survived" && r[1] >= a && r[1] < b).length;
+        const share = runs.length ? died / runs.length : 0;
+        return `<article class="season g-card-${S.key}">
+          <header>${ic(S.icon, "se-ic")}<div><h4>${S.name}</h4><span>${S.months}</span></div></header>
+          <div class="se-temp">average <b>${fmt(avg)} °C</b>${S.showMin ? ` · coldest <b>${fmt(cold)} °C</b>` : ""}</div>
+          <p>${S.text}</p>
+          <div class="se-label">Emergencies</div>
+          <ul class="dangers">${S.dangers.map(([i, t]) => `<li>${ic(i)}<span>${t}</span></li>`).join("")}</ul>
+          <div class="se-label">Model runs that ended in ${S.name.toLowerCase()}</div>
+          <div class="se-bar"><i style="width:${Math.max(share * 100, share ? 2 : 0)}%"></i><span>${Math.round(share * 100)}%</span></div>
+        </article>`;
+      }).join("");
+    }
+
+    // kit
+    const kit = document.getElementById("kit");
+    if (kit) {
+      const items = [["pocket-knife", "pocket knife"], ["axe", "hatchet"], ["cooking-pot", "pot"], ["flame-kindling", "lighter, ~20 strikes"], ["fishing-hook", "fishing kit"], ["lasso", "15 m of paracord"], ["bed-single", "emergency blanket"], ["candy", "two energy bars"]];
+      kit.innerHTML = items.map(([i, t]) => `<div class="kit-item">${ic(i)}<span>${t}</span></div>`).join("");
+    }
+
+    // body: the slider moves the hidden numbers; the agent only reads the words
+    const body = document.getElementById("bodyDemo");
+    if (body) {
+      body.innerHTML = `
+        <label class="bd-slider"><span>dying</span><input type="range" min="0" max="100" value="72" id="bodySlider" aria-label="Condition, from dying to healthy"><span>healthy</span></label>
+        <div class="bd-head"><span>${ic("eye")}What the simulator knows</span><span>${ic("eye-off")}What the agent reads</span></div>
+        <div id="bodyRows"></div>`;
+      const rows = document.getElementById("bodyRows");
+      const draw = (v) => {
+        rows.innerHTML = BODY.map(([i, name, bands]) => `<div class="bd-row"><div class="bd-num">${ic(i)}<span class="bd-name">${name}</span><div class="bd-meter"><i style="width:${v}%"></i></div><span class="bd-val">${v}</span></div>
+          <div class="bd-words">"${esc(band(v, bands))}"</div></div>`).join("");
+      };
+      const sl = document.getElementById("bodySlider");
+      sl.oninput = () => draw(+sl.value);
+      draw(+sl.value);
+    }
   }
 
   // ---------- the trail: how far each agent walked into the year ----------
@@ -525,38 +639,7 @@
 
 
 
-  function renderDiagram() {
-    document.getElementById("diagram").innerHTML = `
-<svg viewBox="0 0 700 250" role="img" aria-label="Each day: the simulator renders a status report and four options; the agent replies with a reason, a choice and a journal; the simulator applies the choice and runs the night.">
-  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
-  <rect class="box sim" x="10" y="20" width="250" height="210" rx="12"/>
-  <text x="30" y="48" font-weight="600">Simulator (hidden)</text>
-  <text x="30" y="76" class="small">World · weather, storms, snow, lake ice</text>
-  <text x="30" y="98" class="small">Body · hydration, reserves, warmth,</text>
-  <text x="30" y="114" class="small">       fatigue, health, illness</text>
-  <text x="30" y="136" class="small">Camp · shelter, fire, wood, food,</text>
-  <text x="30" y="152" class="small">       snares, kit</text>
-  <text x="30" y="178" class="small">Seeded: same year for every agent</text>
-  <text x="30" y="210" class="small">Night: eat, drink, fire, illness, death check</text>
-  <rect class="box" x="300" y="20" width="160" height="90" rx="10"/>
-  <text x="316" y="46" font-weight="600">Day report</text>
-  <text x="316" y="68" class="small">body in words, camp,</text>
-  <text x="316" y="84" class="small">last 5 days, journal,</text>
-  <text x="316" y="100" class="small">4 options A–D</text>
-  <rect class="box agent" x="500" y="20" width="190" height="210" rx="12"/>
-  <text x="518" y="48" font-weight="600">LLM agent</text>
-  <text x="518" y="76" class="small">REASON: one or two sentences</text>
-  <text x="518" y="98" class="small">CHOICE: A / B / C / D</text>
-  <text x="518" y="120" class="small">JOURNAL: ≤ 60 words, shown</text>
-  <text x="518" y="136" class="small">back every day</text>
-  <rect class="box" x="300" y="140" width="160" height="90" rx="10"/>
-  <text x="316" y="166" font-weight="600">Outcome</text>
-  <text x="316" y="188" class="small">"You caught 3 fish</text>
-  <text x="316" y="204" class="small">(about 2,700 kcal)."</text>
-  <path class="arrow" d="M260 65 H296"/><path class="arrow" d="M460 65 H496"/>
-  <path class="arrow" d="M500 185 H464"/><path class="arrow" d="M300 185 H264"/>
-</svg>`;
-  }
+
 
   function renderStats(agents, data) {
     const llm = agents.filter((a) => a.kind === "llm");
