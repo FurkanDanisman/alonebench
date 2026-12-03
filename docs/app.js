@@ -595,14 +595,14 @@
       .join("");
   }
 
-  // "Last days": one transcript at a time, chosen by searching or clicking a model chip
+  // "Last days": one transcript at a time, chosen by clicking a model chip
   function renderStories(stories, agents) {
     const el = document.getElementById("storyList");
     const pick = stories.filter((s) => s.kind !== "baseline");
     const list = pick.length ? pick : stories.slice(0, 2);
     if (!list.length) return;
     const find = (n) => agents.find((a) => a.agent === n);
-    const order = list.map((s) => s.agent);
+    const order = list.map((s) => s.agent).sort((x, y) => (find(y)?.mean ?? 0) - (find(x)?.mean ?? 0));
     const story = (s) => {
       const turns = s.turns
         .map(
@@ -615,8 +615,7 @@
       return `<article class="story"><div class="story-head"><b class="nm">${icon(find(s.agent), 24)}${esc(s.agent)}</b><span class="death">Died on day ${s.day} · ${esc(s.cause)} · seed ${s.seed}</span></div>${turns}
         <div class="turn"><a href="replay/index.html?agent=${encodeURIComponent(s.agent)}&seed=${s.seed}">Watch this run ↗</a></div></article>`;
     };
-    el.innerHTML = `<div class="picker"><input type="search" id="storySearch" placeholder="Search for a model…" aria-label="Search for a model" autocomplete="off">
-      <div class="icon-legend" id="storyChips" role="tablist"></div></div><div id="storyBody"></div>`;
+    el.innerHTML = `<div class="picker"><div class="icon-legend" id="storyChips" role="tablist"></div></div><div id="storyBody"></div>`;
     const chips = document.getElementById("storyChips");
     const body = document.getElementById("storyBody");
     let current = order[0];
@@ -625,17 +624,8 @@
       body.innerHTML = story(list.find((s) => s.agent === n));
       chips.querySelectorAll(".lg-chip").forEach((c) => c.setAttribute("aria-selected", c.dataset.a === n));
     };
-    const draw = (q) => {
-      const hits = order.filter((n) => n.toLowerCase().includes(q) || (find(n)?.provider || "").toLowerCase().includes(q));
-      chips.innerHTML = hits.length
-        ? hits.map((n) => `<button class="lg-chip" role="tab" data-a="${esc(n)}">${icon(find(n), 20)}<span>${esc(n)}</span></button>`).join("")
-        : '<span class="sub">No model matches.</span>';
-      chips.querySelectorAll(".lg-chip").forEach((c) => (c.onclick = () => select(c.dataset.a)));
-      if (hits.length && !hits.includes(current)) select(hits[0]);
-      else chips.querySelectorAll(".lg-chip").forEach((c) => c.setAttribute("aria-selected", c.dataset.a === current));
-    };
-    document.getElementById("storySearch").oninput = (e) => draw(e.target.value.trim().toLowerCase());
-    draw("");
+    chips.innerHTML = order.map((n) => `<button class="lg-chip" role="tab" data-a="${esc(n)}">${icon(find(n), 20)}<span>${esc(n)}</span></button>`).join("");
+    chips.querySelectorAll(".lg-chip").forEach((c) => (c.onclick = () => select(c.dataset.a)));
     select(current);
   }
 
