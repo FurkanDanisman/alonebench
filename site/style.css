@@ -116,7 +116,7 @@ pre.prompt { background: var(--surface); border: 1px solid var(--line); border-r
 pre.prompt.collapsed { max-height: 260px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 
 .ladder { display: grid; gap: 10px; margin: 18px 0; }
-.rung { display: grid; grid-template-columns: 160px 1fr 110px; gap: 12px; align-items: center; font-size: .92rem; }
+.rung { display: grid; grid-template-columns: 170px 1fr 200px; gap: 12px; align-items: center; font-size: .92rem; }
 .rung .track { height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; }
 .rung .fill { height: 100%; border-radius: 7px; }
 .rung .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -157,7 +157,7 @@ summary { cursor: pointer; font-weight: 600; }
   .model { gap: 7px; }
   .promo { grid-template-columns: 1fr; }
   .promo-art { max-width: 140px; }
-  .rung { grid-template-columns: 100px 1fr 92px; font-size: .82rem; }
+  .rung { grid-template-columns: 1fr; gap: 4px; font-size: .82rem; } .rung .v { text-align: left; }
   .chart, .chart.tall { height: 300px; }
   .nav-links a:not(.nav-cta) { display: none; }
 }

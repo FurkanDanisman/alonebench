@@ -662,12 +662,12 @@
     const llm = agents.filter((a) => a.kind === "llm");
     const items = llm.length
       ? [
-          [fmt(llm.reduce((s, a) => s + a.turns_per_run, 0) / llm.length), "decisions per run (avg)"],
-          [fmt(llm.reduce((s, a) => s + a.tokens_per_run, 0) / llm.length / 1000) + "k", "tokens per run (avg)"],
+          [fmt(llm.reduce((s, a) => s + a.turns_per_run, 0) / llm.length), "decisions per run, on average"],
+          [fmt(llm.reduce((s, a) => s + a.tokens_per_run, 0) / llm.length / 1000) + "k", "tokens per run, on average"],
           ["$" + fmt(data.total_cost, 2), "spend on the runs shown"],
-          [data.n_seeds, "seeds, shared by all"],
+          [data.n_seeds, "evaluation years, the same for every model"],
         ]
-      : [["≤ 365", "decisions per run"], ["~1k", "tokens per decision"], ["< $0.10", "per run, small models"], [data.n_seeds, "seeds, shared by all"]];
+      : [["≤ 365", "decisions per run"], ["~1k", "tokens per decision"], ["< $0.10", "per run, small models"], [data.n_seeds, "evaluation years, the same for every model"]];
     document.getElementById("runStats").innerHTML = items.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
   }
 
@@ -691,7 +691,7 @@
       .filter(Boolean)
       .map(
         (a) => `<div class="rung"><span class="nm">${icon(a, 22)}${esc(a.agent)}</span><div class="track"><div class="fill" style="width:${(100 * a.mean) / 365}%;background:${cols[a.agent]}"></div></div>
-        <span class="v">${fmt(a.mean)} d · ${a.survived}/${a.runs}</span></div>`
+        <span class="v">${fmt(a.mean)} days · ${a.survived} of ${a.runs} full years</span></div>`
       )
       .join("");
   }
