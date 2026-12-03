@@ -5,7 +5,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from taigabench.policies import heuristic_policy, make_oracle, random_policy, run_policy
+from alonebench.policies import heuristic_policy, make_oracle, random_policy, run_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL_SEED_BASE = 1000

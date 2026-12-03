@@ -1,4 +1,4 @@
-"""Record the TaigaBench replay trailer (race mode) to MP4 with Playwright + imageio-ffmpeg.
+"""Record the AloneBench replay trailer (race mode) to MP4 with Playwright + imageio-ffmpeg.
 
     uv run python scripts/record_video.py                       # default: 3 baselines, seed 1005
     uv run python scripts/record_video.py --seed 1000 --agents baseline__random,anthropic__claude-haiku-5.5
@@ -45,7 +45,7 @@ def serve(directory: Path) -> tuple[_Server, int]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Record the TaigaBench race trailer.")
+    ap = argparse.ArgumentParser(description="Record the AloneBench race trailer.")
     ap.add_argument("--seed", type=int, default=1005)
     ap.add_argument("--agents", default="baseline__random,baseline__heuristic,baseline__oracle",
                     help="comma-separated agent dirs under results/runs (max 4)")

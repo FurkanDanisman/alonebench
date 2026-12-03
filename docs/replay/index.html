@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AloneBench Replay</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="stage" width="1280" height="720" aria-label="AloneBench replay"></canvas>
+  <div id="menu" hidden>
+    <button id="menuPlay" class="primary">&#9654; Play it yourself</button>
+    <div class="menu-row">
+      <button id="menuReplay">Watch a replay</button>
+      <button id="menuRace">Race the agents</button>
+    </div>
+    <p class="menu-note">Same simulator the LLMs face &middot; you see only what they see</p>
+  </div>
+  <div id="err" hidden></div>
+</div>
+
+<div id="controls">
+  <div class="row">
+    <div class="seg" id="modeSeg">
+      <button data-mode="replay">Replay</button>
+      <button data-mode="race">Race</button>
+      <button data-mode="play" class="playmode">&#9654; Play</button>
+    </div>
+    <label id="agentWrap">Agent <select id="agentSel"></select></label>
+    <span id="raceWrap">Agents
+      <select id="race0"></select><select id="race1"></select><select id="race2"></select><select id="race3"></select>
+    </span>
+    <label id="seedWrap">Seed <select id="seedSel"></select></label>
+  </div>
+  <div class="row" id="transport">
+    <button id="restartBtn" title="Restart">&#8634;</button>
+    <button id="playBtn">&#9654; Play</button>
+    <div class="seg" id="speedSeg">
+      <button data-speed="1">1&times;</button><button data-speed="4">4&times;</button><button data-speed="16">16&times;</button><button data-speed="auto">Auto</button>
+    </div>
+    <input type="range" id="scrub" min="0" max="364" value="0" step="1" aria-label="Day">
+    <span id="dayLbl">Day 1</span>
+    <button id="helpBtn" title="How it works">?</button>
+  </div>
+</div>
+
+<div id="playPanel" hidden>
+  <div id="playSetup">
+    <h2>Survive the year yourself</h2>
+    <p>You get exactly what the LLM agents get: the status in words and four options a day. The numeric bars stay hidden until the end.</p>
+    <div class="setup-row">
+      <label>Your name <input id="playName" maxlength="24" placeholder="e.g. alex"></label>
+      <label>Seed <input id="playSeed" type="number" value="1000" min="0"></label>
+      <button id="playRandom" type="button">Random seed</button>
+      <button id="playStart" class="primary" type="button">Start</button>
+    </div>
+    <p id="playLoading" hidden></p>
+  </div>
+  <div id="playGame" hidden>
+    <div class="cols">
+      <div class="col">
+        <h3>Situation</h3>
+        <p id="sitIntro"></p>
+        <div id="optBtns"></div>
+        <label class="why">Why? (optional, saved as your reason) <input id="playReason" maxlength="300"></label>
+      </div>
+      <div class="col">
+        <h3>Status</h3>
+        <pre id="statusTxt"></pre>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <h3>Recent days</h3>
+        <pre id="recentTxt"></pre>
+      </div>
+      <div class="col">
+        <h3>Journal <small>(carried day to day, like the LLM's notes)</small></h3>
+        <textarea id="journal" rows="5" maxlength="1200" placeholder="Plans, stock, what to do before freeze-up..."></textarea>
+        <details><summary>Briefing (the system prompt the models get)</summary><pre id="briefTxt"></pre></details>
+      </div>
+    </div>
+  </div>
+  <div id="playEnd" hidden>
+    <h2 id="endTitle"></h2>
+    <pre id="endReveal"></pre>
+    <div class="setup-row">
+      <button id="dlBtn" class="primary" type="button">Download run JSON</button>
+      <button id="againBtn" type="button">Play again</button>
+    </div>
+    <p class="hint" id="dlHint"></p>
+  </div>
+</div>
+
+<script src="js/font.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/play.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

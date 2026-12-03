@@ -1,4 +1,4 @@
-"""Play TaigaBench yourself in the terminal (human baseline). Saves your run to results/runs/human__<name>/.
+"""Play AloneBench yourself in the terminal (human baseline). Saves your run to results/runs/human__<name>/.
 
     uv run python scripts/play.py --seed 1000 --name furkan
 """
@@ -7,8 +7,8 @@ import argparse
 import json
 from pathlib import Path
 
-from taigabench.sim import LETTERS, Game
-from taigabench.text import SYSTEM_PROMPT, render_user_prompt
+from alonebench.sim import LETTERS, Game
+from alonebench.text import SYSTEM_PROMPT, render_user_prompt
 
 ROOT = Path(__file__).resolve().parents[1]
 

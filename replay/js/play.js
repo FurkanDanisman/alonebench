@@ -1,4 +1,4 @@
-// TaigaBench — Play mode: a human plays the real Python simulator (Pyodide) with the replay visuals.
+// AloneBench — Play mode: a human plays the real Python simulator (Pyodide) with the replay visuals.
 (function () {
   const TB = (window.TB = window.TB || {});
   const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
@@ -10,9 +10,9 @@
 import json, sys
 if '/home/pyodide' not in sys.path:
     sys.path.insert(0, '/home/pyodide')
-from taigabench.sim import Game
-from taigabench.world import day_date
-from taigabench.text import render_status, render_recent, SYSTEM_PROMPT
+from alonebench.sim import Game
+from alonebench.world import day_date
+from alonebench.text import render_status, render_recent, SYSTEM_PROMPT
 _G = None
 def tb_new(seed):
     global _G
@@ -80,11 +80,11 @@ def tb_brief():
         });
       }
       const pyo = await window.loadPyodide({ indexURL: PYODIDE_URL });
-      pyo.FS.mkdirTree("/home/pyodide/taigabench");
+      pyo.FS.mkdirTree("/home/pyodide/alonebench");
       for (const f of PY_FILES) {
-        const res = await fetch(`py/taigabench/${f}.py`, { cache: "no-cache" });
-        if (!res.ok) throw new Error(`missing py/taigabench/${f}.py (run scripts/build_replay.py)`);
-        pyo.FS.writeFile(`/home/pyodide/taigabench/${f}.py`, await res.text());
+        const res = await fetch(`py/alonebench/${f}.py`, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`missing py/alonebench/${f}.py (run scripts/build_replay.py)`);
+        pyo.FS.writeFile(`/home/pyodide/alonebench/${f}.py`, await res.text());
       }
       await pyo.runPythonAsync(GLUE);
       $("briefTxt").textContent = pyo.globals.get("tb_brief")();

@@ -1,4 +1,4 @@
-// TaigaBench replay — tiny original 5x7 pixel font for headings.
+// AloneBench replay — tiny original 5x7 pixel font for headings.
 (function () {
   const TB = (window.TB = window.TB || {});
   const G = {

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import httpx
 
-from taigabench.llm import Budget, api_key, load_specs, run_llm
+from alonebench.llm import Budget, api_key, load_specs, run_llm
 
 EVAL_SEED_BASE = 1000  # calibration used seeds 0-99; evaluation seeds are disjoint
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +30,7 @@ async def main(args):
     print(f"Spent so far: ${budget.spent:.2f} of ${budget.cap:.2f}")
     seeds = [EVAL_SEED_BASE + i for i in range(args.seeds)]
     sem = asyncio.Semaphore(args.concurrency)
-    headers = {"Authorization": f"Bearer {api_key()}", "X-Title": "TaigaBench"}
+    headers = {"Authorization": f"Bearer {api_key()}", "X-Title": "AloneBench"}
 
     async with httpx.AsyncClient(headers=headers) as client:
 

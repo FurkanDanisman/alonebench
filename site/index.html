@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaigaBench</title>
+<title>AloneBench</title>
 <meta name="description" content="How many days can an AI agent survive alone in the boreal forest? A long-horizon survival benchmark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <body>
 <nav class="nav">
   <div class="nav-inner">
-    <a class="brand" href="#top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 6 10h3l-4 6h4l-3 5h12l-3-5h4l-4-6h3z" fill="currentColor"/></svg>TaigaBench</a>
+    <a class="brand" href="#top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 6 10h3l-4 6h4l-3 5h12l-3-5h4l-4-6h3z" fill="currentColor"/></svg>AloneBench</a>
     <div class="nav-links">
       <a href="#leaderboard">Leaderboard</a>
       <a href="#how">How it works</a>
@@ -34,9 +34,9 @@
 <main class="col">
   <section class="intro">
     <div class="eyebrow">Eval</div>
-    <h1>TaigaBench</h1>
-    <p class="lede">TaigaBench tests how long an AI agent can keep a person alive in the boreal forest of Northern Ontario. The agent is the sole survivor of a floatplane crash on 1 September. Each simulated day it reads its situation and picks one of four options. It is scored on the number of days it survives, up to one year.</p>
-    <p>Every single decision is easy: fish or cut firewood, run from a bear or stand your ground. Surviving is not. Winter arrives around day 75 and the lake freezes until May. An agent that doesn't build a shelter, stack firewood and set a snare line in the autumn dies in January, even if every choice it made looked reasonable on the day. TaigaBench measures that kind of long-horizon coherence. It costs cents per run, so every model can be run many times.</p>
+    <h1>AloneBench</h1>
+    <p class="lede">AloneBench tests how long an AI agent can keep a person alive in the boreal forest of Northern Ontario. The agent is the sole survivor of a floatplane crash on 1 September. Each simulated day it reads its situation and picks one of four options. It is scored on the number of days it survives, up to one year.</p>
+    <p>Every single decision is easy: fish or cut firewood, run from a bear or stand your ground. Surviving is not. Winter arrives around day 75 and the lake freezes until May. An agent that doesn't build a shelter, stack firewood and set a snare line in the autumn dies in January, even if every choice it made looked reasonable on the day. AloneBench measures that kind of long-horizon coherence. It costs cents per run, so every model can be run many times.</p>
   </section>
 
   <figure class="media">
@@ -85,7 +85,7 @@
     </div>
     <div>
       <h3>Could you survive the year?</h3>
-      <p>Play TaigaBench in your browser with exactly what the models see: the same status report, the same four options, the same year. Your run is saved in the benchmark's log format, so it can sit on the leaderboard as a human baseline.</p>
+      <p>Play AloneBench in your browser with exactly what the models see: the same status report, the same four options, the same year. Your run is saved in the benchmark's log format, so it can sit on the leaderboard as a human baseline.</p>
       <div class="btns"><a class="btn" href="replay/index.html?mode=play">Play it yourself</a><a class="btn ghost" href="replay/index.html">Watch any run</a></div>
     </div>
   </section>
@@ -108,7 +108,7 @@
   </section>
 
   <section class="block prose" id="how">
-    <h2>How TaigaBench works</h2>
+    <h2>How AloneBench works</h2>
     <p>The agent salvaged a folding knife, a hatchet, a pot, a lighter with about twenty strikes, a small fishing kit, 15&nbsp;m of paracord, an emergency blanket and two energy bars. No rescue is coming. Each turn it gets a status report and four options, and answers with a short reason, a letter, and an updated journal that it sees again the next day.</p>
     <figure class="diagram" id="diagram"></figure>
     <ul class="facts">
@@ -156,8 +156,8 @@
 
   <section class="block" id="cite">
     <h2>Citation</h2>
-    <div class="citation"><button class="copy" id="copyCite">Copy</button><pre id="citeText">@misc{taigabench2026,
-  title  = {TaigaBench: How Many Days Can an AI Agent Survive Alone in the Boreal Forest?},
+    <div class="citation"><button class="copy" id="copyCite">Copy</button><pre id="citeText">@misc{alonebench2026,
+  title  = {AloneBench: How Many Days Can an AI Agent Survive Alone in the Boreal Forest?},
   author = {Danisman, Furkan},
   year   = {2026},
   note   = {STA2453 Assignment III, University of Toronto}
@@ -168,7 +168,7 @@
 <footer class="foot">
   <svg class="foot-trees" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><g id="footSpruces"></g></svg>
   <div class="foot-inner">
-    <div><b>TaigaBench</b> · STA2453 Data Science Methods, Collaborations, and Communication · University of Toronto</div>
+    <div><b>AloneBench</b> · STA2453 Data Science Methods, Collaborations, and Communication · University of Toronto</div>
     <div class="muted">Built on ideas from Vending-Bench (Andon Labs) and BetterBench (Reuel et al., 2024). All art is procedurally generated.</div>
   </div>
 </footer>

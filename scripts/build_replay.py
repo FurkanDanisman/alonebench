@@ -1,4 +1,4 @@
-"""Build compact replay data for the TaigaBench replay viewer.
+"""Build compact replay data for the AloneBench replay viewer.
 
 Reads every run log under results/runs/<agent_dir>/seed<N>.json and writes
 replay/data/replays.json, which replay/index.html fetches at runtime.
@@ -140,7 +140,7 @@ def pack_turn(t: dict, S: Strings) -> list:
 
 
 def copy_simulator(dest: Path) -> None:
-    src = ROOT / "src" / "taigabench"
+    src = ROOT / "src" / "alonebench"
     dest.mkdir(parents=True, exist_ok=True)
     for m in PY_MODULES:
         shutil.copyfile(src / f"{m}.py", dest / f"{m}.py")
@@ -155,7 +155,7 @@ def main() -> None:
     ap.add_argument("--reason-max", type=int, default=REASON_MAX, help="truncate per-turn reasons to this many chars")
     args = ap.parse_args()
     REASON_MAX = args.reason_max
-    copy_simulator(ROOT / "replay" / "py" / "taigabench")
+    copy_simulator(ROOT / "replay" / "py" / "alonebench")
 
     runs_dir = Path(args.runs)
     S = Strings()

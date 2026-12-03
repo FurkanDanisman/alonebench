@@ -1,4 +1,4 @@
-# TaigaBench
+# AloneBench
 
 **How many days can an AI agent survive alone in the boreal forest?**
 
@@ -13,12 +13,12 @@ STA2453 (University of Toronto) Assignment III.
 
 | Path | What |
 |---|---|
-| `src/taigabench/world.py` | climate, storms, snow and lake ice (seeded, agent-independent) |
-| `src/taigabench/state.py` | hidden survivor state |
-| `src/taigabench/sim.py` | daily activities, events, nightly physiology, the game loop |
-| `src/taigabench/text.py` | what the agent sees (system prompt + daily prompt) |
-| `src/taigabench/policies.py` | random / expert heuristic / oracle baselines |
-| `src/taigabench/llm.py` | OpenRouter agent loop, reply parsing, budget ledger |
+| `src/alonebench/world.py` | climate, storms, snow and lake ice (seeded, agent-independent) |
+| `src/alonebench/state.py` | hidden survivor state |
+| `src/alonebench/sim.py` | daily activities, events, nightly physiology, the game loop |
+| `src/alonebench/text.py` | what the agent sees (system prompt + daily prompt) |
+| `src/alonebench/policies.py` | random / expert heuristic / oracle baselines |
+| `src/alonebench/llm.py` | OpenRouter agent loop, reply parsing, budget ledger |
 | `scripts/` | run baselines, run models, play it yourself, build replay data, record trailer |
 | `analysis/analyze.py` | leaderboard, Kaplan–Meier, paired comparisons, diagnostics → `analysis/out/` |
 | `replay/` | the game-style replay viewer (static HTML/canvas) |

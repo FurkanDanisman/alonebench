@@ -1,4 +1,4 @@
-// TaigaBench replay — original procedural pixel art primitives.
+// AloneBench replay — original procedural pixel art primitives.
 // All drawing happens on a low-resolution buffer (320 px wide) with integer rects.
 (function () {
   const TB = (window.TB = window.TB || {});

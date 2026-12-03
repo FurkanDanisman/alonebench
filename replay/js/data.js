@@ -1,4 +1,4 @@
-// TaigaBench replay — load and decode replay/data/replays.json
+// AloneBench replay — load and decode replay/data/replays.json
 (function () {
   const TB = (window.TB = window.TB || {});
   const DAY_MS = 86400000;

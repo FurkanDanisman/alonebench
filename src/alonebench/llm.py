@@ -1,4 +1,4 @@
-"""Run LLM agents through TaigaBench via OpenRouter, with a hard spending cap."""
+"""Run LLM agents through AloneBench via OpenRouter, with a hard spending cap."""
 
 from __future__ import annotations
 

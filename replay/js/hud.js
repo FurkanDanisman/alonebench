@@ -1,4 +1,4 @@
-// TaigaBench replay — HUD, cards and overlays (drawn on the main canvas in CSS pixels).
+// AloneBench replay — HUD, cards and overlays (drawn on the main canvas in CSS pixels).
 (function () {
   const TB = (window.TB = window.TB || {});
   const H = (TB.hud = {});
@@ -380,7 +380,7 @@
     ctx.fillStyle = grd; ctx.fillRect(0, 0, W, Hh);
     const ps = Math.max(3, Math.round(12 * sc));
     const y = Hh * 0.2;
-    TB.pixelText(ctx, "TAIGABENCH", W / 2, y, ps, "#fff1cf", "center", "rgba(10,20,40,0.8)");
+    TB.pixelText(ctx, "ALONEBENCH", W / 2, y, ps, "#fff1cf", "center", "rgba(10,20,40,0.8)");
     const ps2 = Math.max(2, Math.round(3.4 * sc));
     TB.pixelText(ctx, "365 DAYS IN THE BOREAL FOREST", W / 2, y + ps * 9.5, ps2, "#bfe9d6", "center", "rgba(10,20,40,0.8)");
     H.text(ctx, sub || "An LLM survival benchmark · Northern Ontario · 1 September", W / 2, y + ps * 9.5 + ps2 * 12, H.font(15 * sc, 500), "rgba(235,240,245,0.92)", "center", "rgba(0,0,0,0.6)");

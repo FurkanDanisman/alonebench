@@ -1,4 +1,4 @@
-/* TaigaBench results page. Reads data.json produced by scripts/build_site.py. */
+/* AloneBench results page. Reads data.json produced by scripts/build_site.py. */
 (function () {
   "use strict";
 

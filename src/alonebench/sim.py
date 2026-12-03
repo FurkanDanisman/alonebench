@@ -1,4 +1,4 @@
-"""TaigaBench engine: daily actions, events, physiology, and the game loop.
+"""AloneBench engine: daily actions, events, physiology, and the game loop.
 
 One turn is one decision. Normally a turn is one day. A few emergencies (falling through
 the ice) ask for a follow-up decision on the same day.

@@ -753,7 +753,7 @@ wheels = [
 ]
 
 [[package]]
-name = "taigabench"
+name = "alonebench"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

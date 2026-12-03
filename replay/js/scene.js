@@ -1,4 +1,4 @@
-// TaigaBench replay — the side-view boreal lake scene, vignettes, weather and lighting.
+// AloneBench replay — the side-view boreal lake scene, vignettes, weather and lighting.
 (function () {
   const TB = (window.TB = window.TB || {});
   const A = TB.art;

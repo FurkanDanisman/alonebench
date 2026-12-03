@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
 from analyze import ACCEPTABLE, bootstrap_ci, kaplan_meier, load_runs  # noqa: E402
 
-from taigabench.policies import heuristic_policy  # noqa: E402
-from taigabench.sim import Game  # noqa: E402
-from taigabench.text import SYSTEM_PROMPT, render_user_prompt  # noqa: E402
+from alonebench.policies import heuristic_policy  # noqa: E402
+from alonebench.sim import Game  # noqa: E402
+from alonebench.text import SYSTEM_PROMPT, render_user_prompt  # noqa: E402
 
 DOCS = ROOT / "docs"
 PROVIDERS = {

@@ -1,4 +1,4 @@
-"""Analyse TaigaBench runs: survival curves, leaderboard with uncertainty, paired comparisons,
+"""Analyse AloneBench runs: survival curves, leaderboard with uncertainty, paired comparisons,
 causes of death and decision diagnostics. Writes figures and tables to analysis/out/.
 
     uv run python analysis/analyze.py
@@ -328,9 +328,9 @@ if __name__ == "__main__":
 
 def write_example_prompts():
     """Render what the agent actually sees, for the methods page."""
-    from taigabench.policies import heuristic_policy
-    from taigabench.sim import Game
-    from taigabench.text import SYSTEM_PROMPT, render_user_prompt
+    from alonebench.policies import heuristic_policy
+    from alonebench.sim import Game
+    from alonebench.text import SYSTEM_PROMPT, render_user_prompt
 
     g = Game(1000)
     (OUT / "system_prompt.txt").write_text(SYSTEM_PROMPT)

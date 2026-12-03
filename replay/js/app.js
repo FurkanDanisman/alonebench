@@ -1,4 +1,4 @@
-// TaigaBench replay — app shell: modes, layout, playback, controls, URL params, video hooks.
+// AloneBench replay — app shell: modes, layout, playback, controls, URL params, video hooks.
 (function () {
   const TB = window.TB;
   const A = TB.art, H = TB.hud;
@@ -281,9 +281,9 @@
     const t = anyFr.turn;
     ctx.fillStyle = "#0e141b"; ctx.fillRect(0, 0, cssW, L.head);
     const hs = cssW < 760 ? 2 : 3;
-    TB.pixelText(ctx, "TAIGABENCH", 14, L.head / 2 - 3.5 * hs, hs, "#fff1cf");
+    TB.pixelText(ctx, "ALONEBENCH", 14, L.head / 2 - 3.5 * hs, hs, "#fff1cf");
     const dayTxt = `DAY ${Math.min(365, t.day + 1)} / 365`;
-    const x2 = 14 + TB.pixelTextWidth("TAIGABENCH", hs) + 22;
+    const x2 = 14 + TB.pixelTextWidth("ALONEBENCH", hs) + 22;
     if (cssW >= 760) {
       TB.pixelText(ctx, dayTxt, x2, L.head / 2 - 3.5 * hs, hs, "#ffd36a");
       H.text(ctx, `${TB.fmtDate(t.date)} · ${TB.seasonName(t.date, t.ice)} · ${t.temp > 0 ? "+" : ""}${Math.round(t.temp)}°C · ${H.weatherLabel(t)}`, x2 + TB.pixelTextWidth(dayTxt, hs) + 22, L.head / 2 - 8, H.font(14, 600), "#cfdbe3");
