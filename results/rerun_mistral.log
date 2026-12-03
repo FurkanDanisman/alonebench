@@ -1,0 +1,6 @@
+Spent so far: $8.53 of $20.00
+FAIL Mistral Large seed 1001: API request failed repeatedly for mistralai/mistral-large-2512
+FAIL Mistral Large seed 1003: API request failed repeatedly for mistralai/mistral-large-2512
+FAIL Mistral Large seed 1002: API request failed repeatedly for mistralai/mistral-large-2512
+Mistral Large            seed 1004: 104 days (starvation), $0.081, invalid=0 | total $8.66
+Done. Total spent: $8.66

@@ -161,6 +161,38 @@ def _clean(x):
     return x
 
 
+def spotlight(df):
+    """Models with fewer than the full set of official seeds (e.g. an expensive model run once).
+    Shown separately, never ranked: compared only with what everyone else did in the same year."""
+    from alonebench.env import EVAL_SEEDS
+
+    by_agent = {}
+    for f in sorted((ROOT / "results" / "runs").glob("*/seed*.json")):
+        d = json.loads(f.read_text())
+        if d["model"].startswith(("baseline/", "human/")):
+            continue
+        by_agent.setdefault(d["agent"], []).append(d)
+    limited = {m["id"] for m in json.loads((ROOT / "models.json").read_text()) if m.get("max_seeds")}
+    out = []
+    for agent, runs in by_agent.items():
+        # only models deliberately run on fewer seeds; unfinished models simply wait until complete
+        if set(EVAL_SEEDS) <= {r["seed"] for r in runs} or runs[0]["model"] not in limited:
+            continue
+        for r in sorted(runs, key=lambda r: r["seed"]):
+            same = df[df.seed == r["seed"]]
+            llm = same[same.kind == "llm"]
+            base = {g.model.iloc[0].split("/")[1]: int(g.days.iloc[0]) for _, g in same[same.kind == "baseline"].groupby("agent")}
+            out.append({
+                "agent": agent, "model": r["model"], "seed": r["seed"], "days": r["days_survived"],
+                "cause": r["cause"] or "survived", "cost": r.get("cost_usd", 0.0), "invalid": r.get("invalid_replies", 0),
+                "llm_mean_same_seed": float(llm.days.mean()) if len(llm) else None,
+                "llm_best_same_seed": int(llm.days.max()) if len(llm) else None,
+                "llm_rank_same_seed": int((llm.days > r["days_survived"]).sum()) + 1 if len(llm) else None,
+                "n_llm_same_seed": int(len(llm)), "baselines": base,
+            })
+    return out
+
+
 def main():
     df, turns = load_runs()
     rows = agent_rows(df, turns)
@@ -173,6 +205,7 @@ def main():
         "seeds": sorted(int(s) for s in df.seed.unique()),
         "has_llm_runs": bool((df.kind == "llm").any()),
         "total_cost": float(df.cost.sum()),
+        "spotlight": spotlight(df),
     }
     if DOCS.exists():
         shutil.rmtree(DOCS)

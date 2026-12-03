@@ -61,7 +61,7 @@ async def main(args):
 
         # seed-major order: every model gets seed 1000 before any model gets seed 1001,
         # so if the budget runs out we still have balanced data
-        await asyncio.gather(*(one(spec, seed) for seed in seeds for spec in specs))
+        await asyncio.gather(*(one(spec, seed) for i, seed in enumerate(seeds) for spec in specs if spec.max_seeds is None or i < spec.max_seeds))
     print(f"Done. Total spent: ${budget.spent:.2f}")
 
 

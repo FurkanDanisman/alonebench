@@ -78,6 +78,7 @@
       <button data-v="mean" class="on">Mean</button><button data-v="median">Median</button>
     </div>
     <p class="after" id="lbTakeaway"></p>
+    <div id="spotlight"></div>
   </section>
 
   <section class="promo">
@@ -160,7 +161,8 @@
     <details><summary>Intended use, construct and limitations</summary>
       <p><b>Measures:</b> keeping a simulated person alive through a long sequence of interdependent decisions under uncertainty. That breaks down into long-horizon planning, tracking state described in natural language over hundreds of turns, and practical safety knowledge in emergencies. <b>Does not measure:</b> real-world survival or medical competence. The physiology is a calibrated game model, plausible in magnitude but not validated against field data.</p>
       <p><b>Contamination:</b> years are generated from seeds and options are shuffled daily, so there is no static item set to leak. Emergency answers ("don't run from a bear") are widely published and may be memorised, which is why they are only a secondary metric.</p>
-      <p><b>Protocol:</b> 5 evaluation seeds (1000–1004) shared by all models, temperature 0.7, low reasoning effort, identical prompts, one format retry, then a counted random fallback. Every run log (options, choice, reason, journal, outcome, full hidden state) is published.</p>
+      <p><b>Protocol:</b> 5 evaluation seeds (1000–1004) shared by all models, temperature 0.7, low reasoning effort, a 4,000-token reply limit, identical prompts, one format retry, then a counted random fallback. Every run log (options, choice, reason, journal, outcome, full hidden state) is published. A model needs all 5 seeds to be ranked; a model run on fewer (Claude Opus 5.5, for cost) is shown as a single-run spotlight under the table.</p>
+      <p><b>Invalid runs, discarded:</b> the first batch used a 1,200-token reply limit. Some reasoning models (Qwen3.7 Plus, Gemma 4 31B, Qwen3.8 Flash, DeepSeek V4.1 Flash) spent that budget on hidden reasoning and returned empty replies on 9–60% of days, which then fell back to a random choice. Those runs measured truncation, not survival, so they were set aside, the limit was raised to 4,000 and the models were re-run; the re-runs have at most one unparseable reply per run. Qwen3.7 Plus was dropped rather than re-run. The discarded logs are kept in the repository.</p>
       <p><b>Limitations:</b> one action per day is coarse, so activity yields are inflated to compensate. Five seeds per model give wide intervals, partly offset by the paired design. Routine options are a sample of what is possible, which rewards keeping buffers but adds luck. Results are for one prompt and low reasoning effort.</p>
     </details>
   </section>

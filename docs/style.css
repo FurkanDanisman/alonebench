@@ -164,3 +164,11 @@ summary { cursor: pointer; font-weight: 600; }
   .chart, .chart.tall { height: 300px; }
   .nav-links a:not(.nav-cta) { display: none; }
 }
+
+/* single-run spotlight (models with fewer than all official seeds) */
+.spot { margin-top: 18px; padding: 16px 18px; border: 1px dashed var(--line, #c9cfc8); border-radius: 10px; }
+.spot-head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.spot-num { font-family: "Fraunces", serif; font-size: 15px; margin-bottom: 6px; }
+.spot-num span { font-size: 30px; font-weight: 600; }
+.spot-num small { color: var(--muted, #6b746e); font-family: "Inter", sans-serif; }
+.spot p { margin: 0; font-size: 14px; line-height: 1.5; }

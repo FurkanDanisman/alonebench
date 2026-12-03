@@ -90,6 +90,29 @@
     renderPrompts(data.prompts);
     renderLadder(agents);
     renderStories(data.stories, agents);
+    renderSpotlight(data.spotlight || []);
+  }
+
+  function renderSpotlight(items) {
+    const el = document.getElementById("spotlight");
+    if (!el || !items.length) return;
+    el.innerHTML = items
+      .map((s) => {
+        const b = s.baselines || {};
+        const cmp = [];
+        if (s.llm_mean_same_seed != null) cmp.push(`the ranked models averaged <b>${fmt(s.llm_mean_same_seed)}</b> days in the same year (best ${s.llm_best_same_seed}), so this run would place <b>#${s.llm_rank_same_seed} of ${s.n_llm_same_seed + 1}</b>`);
+        const bl = [];
+        if (b.heuristic != null) bl.push(`expert heuristic <b>${b.heuristic}</b>`);
+        if (b.oracle != null) bl.push(`oracle <b>${b.oracle}</b>`);
+        if (b.random != null) bl.push(`random <b>${b.random}</b>`);
+        if (bl.length) cmp.push("baselines: " + bl.join(", "));
+        return `<div class="spot">
+          <div class="spot-head"><span class="tag">1 run · not ranked</span><b>${esc(s.agent)}</b></div>
+          <div class="spot-num"><span>${s.days}</span> days <small>· died of ${esc(s.cause)} · seed ${s.seed} · $${s.cost.toFixed(2)}</small></div>
+          <p>On seed ${s.seed}, ${cmp.join("; ")}. One run can't support a ranking, so it is shown here instead of in the table.</p>
+        </div>`;
+      })
+      .join("");
   }
 
   // Kaplan–Meier step curves

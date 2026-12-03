@@ -158,7 +158,7 @@ def main(argv=None) -> None:
     r.add_argument("--seeds", type=int, default=5, help="number of official seeds to run (default 5 = full benchmark)")
     r.add_argument("--seed-list", type=int, nargs="*", help="explicit seeds instead of the official ones")
     r.add_argument("--temperature", type=float, default=0.7)
-    r.add_argument("--max-tokens", type=int, default=1200)
+    r.add_argument("--max-tokens", type=int, default=4000)
     r.add_argument("--reasoning", default="low", choices=["none", "low", "medium", "high"], help="OpenRouter reasoning effort (default low)")
     r.add_argument("--price-in", type=float, help="USD per 1M input tokens, for cost tracking if the API doesn't report cost")
     r.add_argument("--price-out", type=float, help="USD per 1M output tokens")

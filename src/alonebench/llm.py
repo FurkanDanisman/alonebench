@@ -76,11 +76,12 @@ class ModelSpec:
     label: str
     reasoning: dict | None = None
     temperature: float = 0.7
-    max_tokens: int = 1200
+    max_tokens: int = 4000  # reasoning models need room: at 1200, some spent the whole budget thinking and returned nothing
     base_url: str = OPENROUTER_BASE  # any OpenAI-compatible endpoint
     price_in: float | None = None  # USD per 1M tokens, used when the API doesn't report cost
     price_out: float | None = None
     extra_body: dict | None = None  # extra provider-specific request fields
+    max_seeds: int | None = None  # run this model on only the first N seeds (e.g. expensive spot checks)
 
     @property
     def is_openrouter(self) -> bool:
@@ -109,13 +110,17 @@ async def chat(client: httpx.AsyncClient, spec: ModelSpec, messages: list[dict])
         body.update(spec.extra_body)
     url = spec.base_url.rstrip("/") + "/chat/completions"
     delay = 2.0
-    for attempt in range(6):
+    attempts, limit = 0, 8
+    while attempts < limit:
+        attempts += 1
         try:
             resp = await client.post(url, json=body, timeout=180)
             if resp.status_code == 200:
                 data = resp.json()
                 if "choices" in data and data["choices"]:
                     return data
+            elif resp.status_code == 429:
+                limit = 40  # rate limits are temporary: be patient (up to ~30 min) instead of failing the run
             elif resp.status_code in (400, 401, 402, 403):
                 raise RuntimeError(f"API error {resp.status_code}: {resp.text[:300]}")
         except (httpx.HTTPError, json.JSONDecodeError):

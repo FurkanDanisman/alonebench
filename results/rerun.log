@@ -1,0 +1,22 @@
+Spent so far: $7.17 of $20.00
+Gemma 4 31B              seed 1001:  77 days (starvation), $0.037, invalid=0 | total $7.92
+DeepSeek V4.1 Flash      seed 1001:  84 days (starvation), $0.082, invalid=0 | total $7.92
+Gemma 4 31B              seed 1000:  98 days (starvation), $0.050, invalid=0 | total $8.15
+DeepSeek V4.1 Flash      seed 1004: 104 days (starvation), $0.104, invalid=1 | total $8.16
+DeepSeek V4.1 Flash      seed 1000:  95 days (starvation), $0.106, invalid=1 | total $8.20
+Gemma 4 31B              seed 1002: 109 days (hypothermia), $0.060, invalid=0 | total $8.24
+DeepSeek V4.1 Flash      seed 1002: 111 days (starvation), $0.112, invalid=1 | total $8.25
+DeepSeek V4.1 Flash      seed 1003: 122 days (starvation), $0.124, invalid=0 | total $8.27
+Gemma 4 31B              seed 1003: 118 days (starvation), $0.068, invalid=0 | total $8.31
+Gemma 4 31B              seed 1004: 144 days (starvation), $0.073, invalid=0 | total $8.35
+Qwen3.8 Flash            seed 1002:  97 days (hypothermia), $0.071, invalid=0 | total $8.40
+Qwen3.8 Flash            seed 1001:  81 days (hypothermia), $0.071, invalid=0 | total $8.41
+Qwen3.8 Flash            seed 1003: 102 days (starvation), $0.085, invalid=0 | total $8.45
+Qwen3.8 Flash            seed 1004: 118 days (starvation), $0.099, invalid=0 | total $8.47
+Qwen3.8 Flash            seed 1000: 116 days (starvation), $0.093, invalid=1 | total $8.47
+FAIL Mistral Large seed 1003: API request failed repeatedly for mistralai/mistral-large-2512
+FAIL Mistral Large seed 1004: API request failed repeatedly for mistralai/mistral-large-2512
+FAIL Mistral Large seed 1002: API request failed repeatedly for mistralai/mistral-large-2512
+FAIL Mistral Large seed 1001: API request failed repeatedly for mistralai/mistral-large-2512
+Mistral Large            seed 1000:  97 days (starvation), $0.079, invalid=0 | total $8.53
+Done. Total spent: $8.53
