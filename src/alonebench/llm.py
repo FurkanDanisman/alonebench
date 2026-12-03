@@ -41,22 +41,33 @@ def parse_reply(text: str) -> tuple[int | None, str, str | None]:
 class Budget:
     """Shared spending tracker. New runs stop launching once the cap would be exceeded."""
 
-    def __init__(self, cap_usd: float, ledger: Path):
+    def __init__(self, cap_usd: float, ledger: Path, per_model_cap: float | None = None):
         self.cap = cap_usd
+        self.per_model_cap = per_model_cap
         self.ledger = ledger
         self.spent = 0.0
+        self.by_model: dict[str, float] = {}
         if ledger.exists():
-            self.spent = sum(json.loads(l)["cost"] for l in ledger.read_text().splitlines() if l.strip())
+            for l in ledger.read_text().splitlines():
+                if l.strip():
+                    e = json.loads(l)
+                    self.spent += e["cost"]
+                    self.by_model[e["model"]] = self.by_model.get(e["model"], 0.0) + e["cost"]
         self.lock = asyncio.Lock()
 
     async def add(self, cost: float, model: str, seed: int) -> None:
         async with self.lock:
             self.spent += cost
+            self.by_model[model] = self.by_model.get(model, 0.0) + cost
             with self.ledger.open("a") as f:
                 f.write(json.dumps({"t": time.time(), "model": model, "seed": seed, "cost": cost}) + "\n")
 
-    def exhausted(self, reserve: float = 0.0) -> bool:
-        return self.spent + reserve >= self.cap
+    def exhausted(self, reserve: float = 0.0, model: str | None = None) -> bool:
+        if self.spent + reserve >= self.cap:
+            return True
+        if model and self.per_model_cap is not None:
+            return self.by_model.get(model, 0.0) >= self.per_model_cap
+        return False
 
 
 @dataclass
@@ -104,8 +115,8 @@ async def run_llm(client: httpx.AsyncClient, spec: ModelSpec, seed: int, budget:
     invalid = 0
     fallback_rng = random.Random(f"fallback|{spec.id}|{seed}")
     while not g.done:
-        if budget.exhausted():
-            raise RuntimeError("budget exhausted mid-run")
+        if budget.exhausted(model=spec.id):
+            raise RuntimeError("budget cap reached mid-run (run discarded)")
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": render_user_prompt(g, journal)},

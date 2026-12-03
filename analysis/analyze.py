@@ -73,7 +73,14 @@ def load_runs() -> tuple[pd.DataFrame, dict]:
             }
         )
         turns[(d["agent"], d["seed"])] = d["turns"]
-    return pd.DataFrame(rows), turns
+    df = pd.DataFrame(rows)
+    # Compare everyone on the same years: if models have been run, keep only seeds they all share.
+    llm = df[df.kind == "llm"]
+    if len(llm):
+        shared = set.intersection(*(set(g.seed) for _, g in llm.groupby("agent")))
+        df = df[df.seed.isin(shared)].reset_index(drop=True)
+        turns = {k: v for k, v in turns.items() if k[1] in shared}
+    return df, turns
 
 
 def bootstrap_ci(x, stat=lambda v: sum(v) / len(v), B=4000, seed=0):

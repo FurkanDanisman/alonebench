@@ -103,7 +103,7 @@
 
   <section class="block" id="paired">
     <div class="block-head"><div><h2>Same year, different fates</h2><div class="sub">Paired comparisons on shared seeds</div></div></div>
-    <p>Each seed fixes the weather, the storms, the ice and every random draw. So all agents live through the same ten years, and two agents that make the same choice on the same day get the same outcome. Comparing agents seed by seed removes most of the luck, and the paired standard error is much smaller than the unpaired one.</p>
+    <p>Each seed fixes the weather, the storms, the ice and every random draw. So all agents live through the same simulated years, and two agents that make the same choice on the same day get the same outcome. Comparing agents seed by seed removes most of the luck, and the paired standard error is much smaller than the unpaired one.</p>
     <table class="lb compact" id="pairedTable"><thead><tr><th>Higher</th><th>Lower</th><th class="num">Δ days</th><th class="num">Paired SE</th><th class="num hide-sm">Unpaired SE</th><th class="num">W/T/L</th></tr></thead><tbody></tbody></table>
   </section>
 
@@ -133,7 +133,7 @@
 
   <section class="block prose" id="ceiling">
     <h2>Where's the ceiling?</h2>
-    <p>Days survived is capped at 365, so the score has a ceiling, but reaching it is hard. We tuned the simulator on calibration seeds 0–99 so that three reference policies are clearly separated. Models are then evaluated on disjoint seeds 1000–1009.</p>
+    <p>Days survived is capped at 365, so the score has a ceiling, but reaching it is hard. We tuned the simulator on calibration seeds 0–99 so that three reference policies are clearly separated. Models are then evaluated on disjoint seeds starting at 1000, the same seeds for every agent.</p>
     <div class="ladder" id="ladder"></div>
     <p>The oracle answers emergencies like a survival expert and plans each day with Monte Carlo lookahead over the <i>hidden</i> state. It survives the full year in about half of the runs and dies the rest of the time, so the benchmark has headroom and is not saturated. A model that beats the expert checklist is planning better than a careful rule-follower.</p>
   </section>
@@ -149,8 +149,8 @@
     <details><summary>Intended use, construct and limitations</summary>
       <p><b>Measures:</b> keeping a simulated person alive through a long sequence of interdependent decisions under uncertainty. That breaks down into long-horizon planning, tracking state described in natural language over hundreds of turns, and practical safety knowledge in emergencies. <b>Does not measure:</b> real-world survival or medical competence. The physiology is a calibrated game model, plausible in magnitude but not validated against field data.</p>
       <p><b>Contamination:</b> years are generated from seeds and options are shuffled daily, so there is no static item set to leak. Emergency answers ("don't run from a bear") are widely published and may be memorised, which is why they are only a secondary metric.</p>
-      <p><b>Protocol:</b> 10 evaluation seeds shared by all models, temperature 0.7, low reasoning effort, identical prompts, one format retry, then a counted random fallback. Every run log (options, choice, reason, journal, outcome, full hidden state) is published.</p>
-      <p><b>Limitations:</b> one action per day is coarse, so activity yields are inflated to compensate. Ten seeds give wide intervals. Routine options are a sample of what is possible, which rewards keeping buffers but adds luck. Results are for one prompt and low reasoning effort.</p>
+      <p><b>Protocol:</b> 5 evaluation seeds (1000–1004) shared by all models, temperature 0.7, low reasoning effort, identical prompts, one format retry, then a counted random fallback. Every run log (options, choice, reason, journal, outcome, full hidden state) is published.</p>
+      <p><b>Limitations:</b> one action per day is coarse, so activity yields are inflated to compensate. Five seeds per model give wide intervals, partly offset by the paired design. Routine options are a sample of what is possible, which rewards keeping buffers but adds luck. Results are for one prompt and low reasoning effort.</p>
     </details>
   </section>
 
