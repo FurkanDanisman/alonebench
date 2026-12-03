@@ -4,7 +4,6 @@
 
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const PALETTE = ["#2f7d57", "#c9772c", "#4a7fa8", "#b2452f", "#7a5aa6", "#8a9a2b", "#2b8c8c", "#b85c8a", "#8a6a3a", "#3f5aa6", "#5f8f3f", "#d4a017"];
-  const BASE_STYLE = { "Random": [2, 4], "Expert heuristic": [8, 5], "Oracle (lookahead)": [10, 4, 2, 4] };
   const MONTHS = ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
   const MONTH_START = [0, 30, 61, 91, 122, 153, 181, 212, 242, 273, 303, 334];
   const CAUSE_COLORS = {
@@ -79,19 +78,14 @@
     });
     if (!data.has_llm_runs) {
       document.getElementById("pilotNote").hidden = false;
-      document.querySelectorAll('[data-target="km"] button').forEach((x) => x.classList.toggle("on", x.dataset.v === "all"));
     }
-    renderKM(agents, data.has_llm_runs ? "llm" : "all");
-    seg("km", (v) => renderKM(agents, v));
     renderLeaderboard(agents, "mean", data);
     seg("lb", (v) => renderLeaderboard(agents, v, data));
-    const iceOn = data.season.ice.findIndex((v) => v >= 10), iceOff = data.season.ice.findLastIndex((v) => v >= 10);
-    if (iceOn > 0) ICE = [iceOn, iceOff];
     renderFindings(agents, data);
+    renderTests(data.tests);
     renderTrail(agents, data);
     let rw = 0;
     window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => renderTrail(agents, data), 150); });
-    renderGraves(agents, data);
     renderCost(agents);
     byName = Object.fromEntries(agents.map((a) => [a.agent, a]));
     renderPaired(data.paired);
@@ -173,10 +167,7 @@
     }
     ctx.restore();
   }
-  function fade(hex, a) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-  }
+
   // Clickable legend of icon chips; hovering one highlights that agent in the linked chart.
   function iconLegend(el, list, { onHover, onToggle, hidden = new Set() } = {}) {
     el.innerHTML = list
@@ -219,6 +210,17 @@
       `<b>The benchmark is not saturated.</b> The oracle shows that more than ${fmt(orc.mean)} days is possible on these years, more than ${fmt(orc.mean - best.mean)} days beyond the best model. With five runs per model, the order inside the middle group is uncertain; see the intervals in the leaderboard.`,
     ];
     el.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+  }
+
+  // What the paired t-tests on shared years can and cannot separate
+  function renderTests(t) {
+    const el = document.getElementById("testsText");
+    if (!el || !t || !t.oracle) return;
+    const n = t.n_models;
+    el.textContent =
+      `Paired t-tests on the shared years (5% level) give a clear picture at the top and bottom: all ${n} models survive fewer days than the oracle (${t.oracle.sig} of ${n} significant), ` +
+      `all ${t.heuristic.below} average fewer than the expert heuristic (${t.heuristic.sig} significant; the heuristic's own spread from 130 to 365 days makes single comparisons noisy), ` +
+      `and ${t.random.sig} of ${n} are significantly better than random play. Between models the ranking is much less certain: only ${t.pairs.sig} of ${t.pairs.total} model pairs differ significantly, about what chance alone would produce, so the order inside the group from roughly 100 to 120 days should not be read as a ranking. More evaluation years would narrow these intervals.`;
   }
 
   // ---------- the trail: how far each agent walked into the year ----------
@@ -319,6 +321,7 @@
       const y = laneY(i);
       const isB = a.kind === "baseline", isS = a.kind === "spot";
       const top = y - OFF - LANE / 2;
+      s += `<g class="lane" data-i="${i}"><rect class="lane-hit" x="0" y="${top}" width="${W}" height="${LANE}"/>`;
       if (i > 0) s += `<line x1="${L}" x2="${W - R}" y1="${top}" y2="${top}" class="lane-sep"/>`;
       if (isS && i === agents.length) s += `<text x="${L + 4}" y="${top - 5}" class="klab">single run · not ranked</text>`;
       const runs = [...a.per_run].sort((p, q) => p[1] - q[1]);
@@ -338,17 +341,17 @@
         const dy = x - lastX < 8 ? (flip = flip ? 0 : 1) ? -9 : 9 : 0;
         if (dy === 0) flip = 0;
         lastX = x;
-        const tip = `${esc(a.agent)}, seed ${seed}: ${cause === "survived" ? "survived all 365 days" : `day ${d}, ${esc(cause)}`}`;
+        const tip = `data-run="${seed}|${d}|${esc(cause)}"`;
         if (cause === "survived") {
-          s += `<g transform="translate(${x},${y + dy})" class="flag"><title>${tip}</title><path d="M0 6V-9" class="pole"/><path d="M0-9h8l-2.5 3 2.5 3H0z" class="cloth"/></g>`;
+          s += `<g transform="translate(${x},${y + dy})" class="flag" ${tip}><path d="M0 6V-9" class="pole"/><path d="M0-9h8l-2.5 3 2.5 3H0z" class="cloth"/></g>`;
         } else {
           const col = CAUSE_COLORS[cause] || hashColor(cause);
-          s += `<g transform="translate(${x},${y + dy})" class="stone"><title>${tip}</title><path d="M-4.6 6V-2.2a4.6 4.6 0 0 1 9.2 0V6z" fill="${col}"/>${CAUSE_GLYPH[cause] ? `<g transform="translate(0,1.3) scale(.8)">${CAUSE_GLYPH[cause]}</g>` : '<path d="M0-2.5v6M-2 0h4" class="gl"/>'}</g>`;
+          s += `<g transform="translate(${x},${y + dy})" class="stone" ${tip}><path d="M-4.6 6V-2.2a4.6 4.6 0 0 1 9.2 0V6z" fill="${col}"/>${CAUSE_GLYPH[cause] ? `<g transform="translate(0,1.3) scale(.8)">${CAUSE_GLYPH[cause]}</g>` : '<path d="M0-2.5v6M-2 0h4" class="gl"/>'}</g>`;
         }
       });
       // the walker: agent icon at its average day
       const cx = X(Math.min(a.mean, 365)), r = narrow ? 11 : 13;
-      s += `<g class="walker" transform="translate(${cx},${y - (narrow ? 3 : 4)})"><title>${esc(a.agent)}: average ${fmt(a.mean)} days over ${a.runs} run${a.runs > 1 ? "s" : ""}</title>
+      s += `<g class="walker" transform="translate(${cx},${y - (narrow ? 3 : 4)})">
         <circle r="${r}" class="w-disc" style="stroke:${a.color}"/>${a.icon ? `<image href="icons/${a.icon}.svg" x="${-r * 0.62}" y="${-r * 0.62}" width="${r * 1.24}" height="${r * 1.24}"/>` : ""}</g>`;
       // lane label
       if (narrow) {
@@ -358,9 +361,46 @@
         s += `<text x="${L - 10}" y="${y + 4}" class="lval" text-anchor="end">${fmt(a.mean)}</text>`;
       }
       if (isB && !narrow) s += `<text x="${L - 54}" y="${y + 15}" class="ltag" text-anchor="end">baseline</text>`;
+      s += "</g>";
     });
 
     wrap.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Forest trail: for each agent, how many days it survived on average and on each run, set against the seasons and average temperature.">${s}</svg>`;
+
+    // hover: name, icon and numbers for the lane under the pointer; run details over a marker
+    const tip = document.createElement("div");
+    tip.className = "ttip";
+    tip.hidden = true;
+    wrap.appendChild(tip);
+    const svg = wrap.querySelector("svg");
+    let hot = null;
+    const show = (e) => {
+      const lane = e.target.closest && e.target.closest(".lane");
+      if (hot && hot !== lane) hot.classList.remove("hot");
+      if (!lane) { tip.hidden = true; hot = null; return; }
+      hot = lane;
+      lane.classList.add("hot");
+      const a = lanes[+lane.dataset.i];
+      const run = e.target.closest("[data-run]");
+      const days = a.per_run.map((r) => r[1]);
+      let body;
+      if (run) {
+        const [seed, d, cause] = run.dataset.run.split("|");
+        body = cause === "survived" ? `Seed ${seed}: survived all 365 days` : `Seed ${seed}: died on day ${d} of ${cause}`;
+      } else {
+        body = `Average <b>${fmt(a.mean)}</b> days` + (a.runs > 1 ? ` · range ${Math.min(...days)}–${Math.max(...days)} · ${a.runs} runs` : " · 1 run, not ranked");
+      }
+      tip.innerHTML = `<div class="tt-head">${icon(a, 22)}<b>${esc(a.agent)}</b>${a.kind === "baseline" ? '<span class="tag">baseline</span>' : ""}</div><div>${body}</div>`;
+      tip.hidden = false;
+      const box = wrap.getBoundingClientRect();
+      let x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
+      if (x + tip.offsetWidth > box.width - 6) x = e.clientX - box.left - tip.offsetWidth - 14;
+      if (y + tip.offsetHeight > box.height - 6) y = e.clientY - box.top - tip.offsetHeight - 10;
+      tip.style.left = `${Math.max(4, x)}px`;
+      tip.style.top = `${y}px`;
+    };
+    svg.addEventListener("pointermove", show);
+    svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointerleave", () => { tip.hidden = true; if (hot) hot.classList.remove("hot"); hot = null; });
 
     // legend
     const causes = new Set();
@@ -379,194 +419,9 @@
       (causes.has("survived") ? `<span>${FLAG_SVG} survived the year</span>` : "");
   }
 
-  // ---------- graveyard: every run, aligned by seed ----------
-  function renderGraves(agents, data) {
-    const el = document.getElementById("graves");
-    if (!el) return;
-    const seeds = data.seeds;
-    const rows = [...agents].sort((a, b) => b.mean - a.mean);
-    el.style.setProperty("--n", seeds.length);
-    el.innerHTML =
-      `<div class="gv-row gv-head"><div></div>${seeds.map((s) => `<div>seed ${s}</div>`).join("")}</div>` +
-      rows
-        .map((a) => {
-          const by = Object.fromEntries(a.per_run.map((r) => [r[0], r]));
-          return `<div class="gv-row ${a.kind === "baseline" ? "is-base" : ""}"><div class="gv-name">${icon(a, 22)}<span>${esc(a.agent)}</span></div>${seeds
-            .map((sd) => {
-              const r = by[sd];
-              if (!r) return "<div></div>";
-              const [, d, c] = r;
-              const col = c === "survived" ? CAUSE_COLORS.survived : CAUSE_COLORS[c] || hashColor(c);
-              const w = Math.max(6, (100 * d) / 365);
-              return `<div class="gv-cell" title="${esc(a.agent)}, seed ${sd}: ${c === "survived" ? "survived the year" : `day ${d}, ${esc(c)}`}">
-                <div class="gv-bar"><i style="width:${w}%;background:${col}"></i></div><span class="gv-d">${c === "survived" ? FLAG_SVG : stoneSVG(c)}${c === "survived" ? "365" : d}</span></div>`;
-            })
-            .join("")}</div>`;
-        })
-        .join("");
-    const causes = new Set();
-    rows.forEach((a) => a.per_run.forEach((r) => causes.add(r[2])));
-    causeLegend(document.getElementById("gravesLegend"), causes);
-  }
 
-  let ICE = [82, 252];
-  // Kaplan–Meier step curves with an icon at the end of each line
-  let kmChart;
-  const kmHidden = new Set();
-  let kmHi = null;
-  function kmStyle() {
-    if (!kmChart) return;
-    kmChart.data.datasets.forEach((ds) => {
-      const on = !kmHi || ds.label === kmHi;
-      ds.borderColor = on ? ds._a.color : fade(ds._a.color, 0.15);
-      ds.borderWidth = ds.label === kmHi ? 3.4 : ds._a.kind === "baseline" ? 1.8 : 2.2;
-    });
-    kmChart.update("none");
-  }
-  const kmEnds = {
-    id: "kmEnds",
-    afterDatasetsDraw(chart) {
-      const { ctx, scales: { x, y } } = chart;
-      const px = 22;
-      const ends = chart.data.datasets
-        .map((ds, i) => {
-          if (!chart.isDatasetVisible(i)) return null;
-          const km = ds._a.km;
-          // the line "ends" where the last run dies (top of the final drop), or at day 365 for survivors
-          const zi = km.findIndex((p) => p[1] === 0);
-          const [t, sv] = zi > 0 ? [km[zi][0], km[zi - 1][1]] : [365, km[km.length - 1][1]];
-          return { ds, a: ds._a, x: x.getPixelForValue(t), y: y.getPixelForValue(sv) };
-        })
-        .filter(Boolean)
-        .sort((p, q) => p.x - q.x || q.y - p.y);
-      const placed = [];
-      ends.forEach((e) => {
-        let cy = e.y - px / 2 - 3;
-        let moved = true;
-        while (moved) {
-          moved = false;
-          for (const p of placed) {
-            if (Math.abs(p.x - e.x) < px + 1 && Math.abs(p.cy - cy) < px + 1) {
-              cy = p.cy - px - 2;
-              moved = true;
-            }
-          }
-        }
-        placed.push({ x: e.x, cy });
-        e.cy = cy;
-      });
-      ends.forEach((e) => {
-        const dim = kmHi && kmHi !== e.a.agent;
-        ctx.save();
-        ctx.strokeStyle = fade(e.a.color, dim ? 0.15 : 0.7);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(e.x, e.y);
-        ctx.lineTo(e.x, e.cy + px / 2);
-        ctx.stroke();
-        ctx.fillStyle = e.a.color;
-        ctx.globalAlpha = dim ? 0.2 : 1;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, 2.6, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.restore();
-      });
-      // draw the highlighted one last, bigger and labelled
-      ends.filter((e) => e.a.agent !== kmHi).forEach((e) => drawChip(ctx, e.a, e.x, e.cy, px, { alpha: kmHi ? 0.25 : 1 }));
-      const h = ends.find((e) => e.a.agent === kmHi);
-      if (h) {
-        drawChip(ctx, h.a, h.x, h.cy, px + 8, { ring: 3 });
-        ctx.save();
-        ctx.font = "600 12px Inter";
-        const label = `${h.a.agent} · ${fmt(h.a.mean)} d avg`;
-        const w = ctx.measureText(label).width + 12;
-        const lx = Math.min(h.x + px / 2 + 8, chart.chartArea.right - w);
-        ctx.fillStyle = css("--surface");
-        ctx.globalAlpha = 0.92;
-        ctx.fillRect(lx, h.cy - 10, w, 20);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = css("--ink");
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, lx + 6, h.cy);
-        ctx.restore();
-      }
-    },
-  };
-  function renderKM(agents, filter) {
-    const show = agents.filter((a) => filter === "all" || (filter === "llm" ? a.kind !== "baseline" : a.kind === "baseline"));
-    const datasets = show.map((a) => ({
-      label: a.agent,
-      _a: a,
-      data: a.km.map(([t, s]) => ({ x: t, y: s })),
-      stepped: "before",
-      borderColor: a.color,
-      backgroundColor: a.color,
-      borderWidth: a.kind === "baseline" ? 1.8 : 2.2,
-      borderDash: BASE_STYLE[a.agent] || [],
-      pointRadius: 0,
-      pointHoverRadius: 0,
-      hidden: kmHidden.has(a.agent),
-    }));
-    if (kmChart) kmChart.destroy();
-    kmHi = null;
-    kmChart = new Chart(document.getElementById("kmChart"), {
-      type: "line",
-      data: { datasets },
-      options: {
-        maintainAspectRatio: false,
-        layout: { padding: { top: 6, right: 14 } },
-        interaction: { mode: "nearest", intersect: false, axis: "xy" },
-        onHover: (_, els) => {
-          const n = els.length ? kmChart.data.datasets[els[0].datasetIndex].label : null;
-          if (n !== kmHi) { kmHi = n; kmStyle(); }
-        },
-        scales: {
-          x: {
-            type: "linear", min: 0, max: 365,
-            afterBuildTicks: (ax) => { ax.ticks = MONTH_START.map((v) => ({ value: v })); },
-            ticks: { callback: (v) => MONTHS[MONTH_START.indexOf(v)] ?? "" },
-            grid: { display: false },
-          },
-          y: { min: 0, max: 1, grace: 0, ticks: { callback: (v) => `${Math.round(v * 100)}%`, stepSize: 0.25 } },
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            mode: "nearest", intersect: false, axis: "xy",
-            callbacks: { title: (it) => it[0].dataset.label, label: (it) => `day ${Math.round(it.parsed.x)}: ${Math.round(it.parsed.y * 100)}% of runs still alive` },
-          },
-        },
-      },
-      plugins: [frozenBand, kmEnds],
-    });
-    kmChart.canvas.onmouseleave = () => { kmHi = null; kmStyle(); };
-    iconLegend(document.getElementById("kmLegend"), show, {
-      hidden: kmHidden,
-      onHover: (n) => { kmHi = n; kmStyle(); },
-      onToggle: (n, off) => {
-        off ? kmHidden.add(n) : kmHidden.delete(n);
-        const i = kmChart.data.datasets.findIndex((d) => d.label === n);
-        kmChart.setDatasetVisibility(i, !off);
-        kmChart.update();
-      },
-    });
-  }
-  const frozenBand = {
-    id: "frozen",
-    beforeDatasetsDraw(chart) {
-      const { ctx, chartArea: a, scales: { x } } = chart;
-      const [on, off] = ICE;
-      ctx.save();
-      ctx.fillStyle = "rgba(110,166,201,0.12)";
-      const x0 = x.getPixelForValue(on), x1 = x.getPixelForValue(off);
-      ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
-      ctx.fillStyle = css("--ice");
-      ctx.font = "11px Inter";
-      ctx.textAlign = "center";
-      ctx.fillText("❄ lake frozen", (x0 + x1) / 2, a.top + 12);
-      ctx.restore();
-    },
-  };
+
+
 
   // Leaderboard
   let lbExpanded = false;
@@ -740,28 +595,50 @@
       .join("");
   }
 
+  // "Last days": one transcript at a time, chosen by searching or clicking a model chip
   function renderStories(stories, agents) {
     const el = document.getElementById("storyList");
-    const pick = stories.filter((s) => s.kind !== "baseline").slice(0, 6);
+    const pick = stories.filter((s) => s.kind !== "baseline");
     const list = pick.length ? pick : stories.slice(0, 2);
-    if (!pick.length) {
-      el.insertAdjacentHTML("beforebegin", '<div class="note">Model transcripts appear here once the runs are in. Below: the last days of baseline runs (no reasoning text).</div>');
-    }
-    el.innerHTML = list
-      .map((s) => {
-        const turns = s.turns
-          .map(
-            (t) => `<div class="turn"><div class="role">day ${t.day} · ${esc(t.date)} · situation</div>${esc(t.intro)}
-          <ul class="opts">${t.options.map((o, i) => `<li class="${i === t.choice ? "chosen" : ""}">${"ABCD"[i]}) ${esc(o)}</li>`).join("")}</ul>
-          ${t.reason ? `<div class="role">assistant · ${esc(s.agent)}</div><div class="reason">${esc(t.reason)}</div>` : ""}
-          <div class="outcome">→ ${esc(t.outcome)} ${t.notes.length ? esc(t.notes.join(" ")) : ""}</div></div>`
-          )
-          .join('<div class="sep">•  •  •</div>');
-        return `<article class="story"><div class="story-head"><b class="nm">${icon(agents.find((a) => a.agent === s.agent), 24)}${esc(s.agent)}</b><span class="death">Died on day ${s.day} · ${esc(s.cause)} · seed ${s.seed}</span></div>${turns}
-          <div class="turn"><a href="replay/index.html?agent=${encodeURIComponent(s.agent)}&seed=${s.seed}">Watch this run ↗</a></div></article>`;
-      })
-      .join("");
+    if (!list.length) return;
+    const find = (n) => agents.find((a) => a.agent === n);
+    const order = list.map((s) => s.agent);
+    const story = (s) => {
+      const turns = s.turns
+        .map(
+          (t) => `<div class="turn"><div class="role">day ${t.day} · ${esc(t.date)} · situation</div>${esc(t.intro)}
+        <ul class="opts">${t.options.map((o, i) => `<li class="${i === t.choice ? "chosen" : ""}">${"ABCD"[i]}) ${esc(o)}</li>`).join("")}</ul>
+        ${t.reason ? `<div class="role">assistant · ${esc(s.agent)}</div><div class="reason">${esc(t.reason)}</div>` : ""}
+        <div class="outcome">→ ${esc(t.outcome)} ${t.notes.length ? esc(t.notes.join(" ")) : ""}</div></div>`
+        )
+        .join('<div class="sep">•  •  •</div>');
+      return `<article class="story"><div class="story-head"><b class="nm">${icon(find(s.agent), 24)}${esc(s.agent)}</b><span class="death">Died on day ${s.day} · ${esc(s.cause)} · seed ${s.seed}</span></div>${turns}
+        <div class="turn"><a href="replay/index.html?agent=${encodeURIComponent(s.agent)}&seed=${s.seed}">Watch this run ↗</a></div></article>`;
+    };
+    el.innerHTML = `<div class="picker"><input type="search" id="storySearch" placeholder="Search for a model…" aria-label="Search for a model" autocomplete="off">
+      <div class="icon-legend" id="storyChips" role="tablist"></div></div><div id="storyBody"></div>`;
+    const chips = document.getElementById("storyChips");
+    const body = document.getElementById("storyBody");
+    let current = order[0];
+    const select = (n) => {
+      current = n;
+      body.innerHTML = story(list.find((s) => s.agent === n));
+      chips.querySelectorAll(".lg-chip").forEach((c) => c.setAttribute("aria-selected", c.dataset.a === n));
+    };
+    const draw = (q) => {
+      const hits = order.filter((n) => n.toLowerCase().includes(q) || (find(n)?.provider || "").toLowerCase().includes(q));
+      chips.innerHTML = hits.length
+        ? hits.map((n) => `<button class="lg-chip" role="tab" data-a="${esc(n)}">${icon(find(n), 20)}<span>${esc(n)}</span></button>`).join("")
+        : '<span class="sub">No model matches.</span>';
+      chips.querySelectorAll(".lg-chip").forEach((c) => (c.onclick = () => select(c.dataset.a)));
+      if (hits.length && !hits.includes(current)) select(hits[0]);
+      else chips.querySelectorAll(".lg-chip").forEach((c) => c.setAttribute("aria-selected", c.dataset.a === current));
+    };
+    document.getElementById("storySearch").oninput = (e) => draw(e.target.value.trim().toLowerCase());
+    draw("");
+    select(current);
   }
+
 
   // "Run it on your model" snippets
   const REPO = "git+https://github.com/FurkanDanisman/alonebench";

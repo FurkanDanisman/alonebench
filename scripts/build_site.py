@@ -181,6 +181,35 @@ def example_prompts():
     return {"system": SYSTEM_PROMPT, "day1": day1, "winter": winter}
 
 
+T_CRIT_95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
+
+
+def paired_tests(df):
+    """Two-sided paired t-tests (5% level) on shared seeds: each model against each baseline, and all model pairs."""
+    piv = df.pivot_table(index="seed", columns="agent", values="days")
+    kinds = df.groupby("agent").kind.first()
+    models = [a for a in piv.columns if kinds[a] == "llm"]
+
+    def test(a, b):
+        d = (piv[a] - piv[b]).dropna()
+        sd = d.std(ddof=1)
+        t = float("inf") if sd == 0 else d.mean() / (sd / math.sqrt(len(d)))
+        return float(d.mean()), abs(t) > T_CRIT_95[len(d) - 1]
+
+    out = {"n_models": len(models)}
+    for base, key in [("Oracle (lookahead)", "oracle"), ("Expert heuristic", "heuristic"), ("Random", "random")]:
+        if base in piv:
+            res = [test(m, base) for m in models]
+            out[key] = {
+                "sig": int(sum(s for _, s in res)),
+                "below": int(sum(m < 0 for m, _ in res)),
+                "above": int(sum(m > 0 for m, _ in res)),
+            }
+    pairs = [test(a, b) for i, a in enumerate(models) for b in models[i + 1 :]]
+    out["pairs"] = {"sig": int(sum(s for _, s in pairs)), "total": len(pairs)}
+    return out
+
+
 def season():
     """Average weather over the official seeds, for the forest-trail figure's backdrop."""
     from alonebench.env import EVAL_SEEDS
@@ -266,6 +295,7 @@ def main():
         "total_cost": float(df.cost.sum()),
         "spotlight": spotlight(df),
         "season": season(),
+        "tests": paired_tests(df),
     }
     if DOCS.exists():
         shutil.rmtree(DOCS)
