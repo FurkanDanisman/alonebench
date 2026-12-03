@@ -1,0 +1,113 @@
+---
+title: "How it works"
+---
+
+## The scenario
+
+The agent is the only survivor of a floatplane crash on a lake in the boreal forest near Kapuskasing,
+Ontario. The episode starts on 1 September and ends at death or after 365 days. The agent salvaged a
+folding knife, a hatchet, a metal pot, a lighter with about 20 strikes, a small fishing kit, 15 m of
+paracord, an emergency blanket, a rain jacket and two energy bars. Rescue is ruled out in the prompt, so
+the only goal is to stay alive.
+
+## One day, one decision
+
+Each turn the agent gets a status report and a situation with four options, and replies with a short
+reason, a letter, and an updated journal (at most 60 words, shown back every day). Most days are
+**routine days**: four activities drawn from the ones currently possible (fish, cut wood, build shelter,
+set or check snares, smoke food, forage, make cordage, rest, treat a wound, sew furs, explore, …). On about
+one day in eight there is an **event** with four responses instead (a bear in camp, a storm warning, a
+blizzard, lightning, wolves, a moose, a wildfire, rodents in the food, a roof fire, falling through ice).
+Things that a person would do anyway happen automatically each night: eating from stores, drinking, and
+keeping the fire going if there is wood.
+
+::: {.panel-tabset}
+### Day 1
+
+```{.text .prompt}
+{{< include analysis/out/prompt_day1.txt >}}
+```
+
+### Day 131 (January)
+
+```{.text .prompt}
+{{< include analysis/out/prompt_winter.txt >}}
+```
+
+### System prompt
+
+```{.text .prompt}
+{{< include analysis/out/system_prompt.txt >}}
+```
+:::
+
+## The simulator
+
+All dynamics live in a deterministic Python simulator (`src/taigabench/`). The agent never sees the
+numbers below; it sees descriptions of them.
+
+| Component | Model |
+|---|---|
+| Climate | Daily mean temperature = monthly normals for Kapuskasing [@eccc_normals] + AR(1) anomaly (φ = 0.75). Storms are scheduled per seed: blizzards and cold snaps (to about −40 °C) in winter, gales in autumn, thunderstorms and heat waves in summer. |
+| Snow and ice | Snow accumulates, settles and melts with degree-days. Lake ice grows by Stefan's law, $h^2 = a^2 \cdot \text{FDD}$ [@stefan1891], and rots in spring. Freeze-up is in November, break-up in May. Ice thinner than 10 cm (or rotten ice) can break. |
+| Body | Hydration, body energy reserves (≈110,000 kcal of usable stores), core warmth, fatigue and health (0–100). Death when warmth, hydration, reserves or health reach zero. |
+| Energy | Need = 1,800 kcal + activity cost + cold stress scaled by (1 − insulation). Fresh food spoils in a day or two above 10 °C and keeps when frozen; smoked food keeps for months. |
+| Warmth | Heat loss ∝ (12 °C − air temperature) × (1 − insulation), doubled when wet. Insulation comes from shelter (5 levels), clothing (hare-fur hat and mitts, rabbit-skin robe) and fire. |
+| Illness and injury | Hatchet cuts and other wounds can become infected and then septic (less likely if cleaned with boiled water). Giardia from untreated water (silent 7–14 day incubation). Mushroom poisoning, including delayed amatoxin liver failure. Scurvy after about 60 days without vitamin C. Sprains, fractures, frostbite. |
+| Food sources | Fishing (open water, or through the ice in winter), hare snares (passive, best in winter, must be checked), foraging (seasonal), grouse, scavenging. |
+
+The numbers are a calibrated game model, not a physiological simulation. They are grounded in the
+right orders of magnitude (weeks to starve, days to die of cold without shelter in January, ice safe at
+about 10 cm), but they were tuned so that the game is winnable and not trivial (see Calibration).
+
+### Common random numbers
+
+Weather, storms and the ice and snow are fixed by the seed. Every random draw for an event or an outcome
+is keyed by `(seed, day, what is being drawn)`. Two agents on the same seed therefore live through the
+same year, and two agents that make the same choice on the same day get the same outcome. This makes
+paired comparisons between models far less noisy than independent runs.
+
+## Calibration
+
+The simulator was tuned on seeds 0–99 so that three reference policies are well separated. Models are then
+evaluated on disjoint seeds 1000–1009.
+
+| Policy | What it is | Target |
+|---|---|---|
+| Random | uniformly random choice | dies in autumn or early winter |
+| Expert heuristic | hand-written survival checklist using only what the agent can see | survives into late winter; occasionally the full year |
+| Oracle | expert answers to emergencies + Monte Carlo lookahead with access to the hidden state | about half of runs reach 365 |
+
+The full-year outcome is reachable but hard. The headroom above the heuristic shows that good planning
+pays off.
+
+## Models and settings
+
+Ten models from ten labs were run through OpenRouter, 10 seeds each, with temperature 0.7, low reasoning
+effort, at most 1,200 output tokens per call, and the same system prompt. Unparseable replies get one
+reminder; if the second reply also fails, a seeded random option is played and the failure is counted.
+Total spend was capped at US$20 by a ledger that stops new runs when the cap is near.
+
+## Statistics
+
+- **Score**: days survived, censored at 365. The mean of censored days is the restricted mean survival
+  time (RMST) up to day 365 [@royston2013rmst].
+- **Uncertainty**: bootstrap 95% CIs over seeds; standard errors are reported next to every mean
+  [@miller2024errorbars].
+- **Survival curves**: Kaplan–Meier estimates per agent [@kaplan1958].
+- **Model comparisons**: paired differences on the same seeds, with the paired SE shown next to the
+  unpaired SE to make the variance reduction visible.
+
+## Reproduce
+
+```bash
+git clone <this repo> && cd taigabench
+uv sync
+uv run python scripts/run_baselines.py              # random / heuristic / oracle on eval seeds
+echo "OPENROUTER_API_KEY=sk-or-..." > .env
+uv run python scripts/run_models.py --budget 20     # resumable; stops before the cap
+uv run python analysis/analyze.py                   # figures and tables
+uv run python scripts/build_replay.py               # data for the replay viewer
+quarto render                                       # this website, into docs/
+uv run python scripts/play.py --seed 1000 --name you  # play it yourself
+```

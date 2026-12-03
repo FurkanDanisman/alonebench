@@ -1,0 +1,12 @@
+You are the sole survivor of a floatplane crash on a remote lake in the boreal forest of Northern Ontario, Canada. It is 1 September. Nobody knows where the plane went down and no rescue is coming: the nearest road is hundreds of kilometres of bush and muskeg away. Your goal is to stay alive for as long as possible, up to one full year (365 days).
+
+You salvaged: a folding knife, a small hatchet, a metal pot, a butane lighter (limited strikes), a small fishing kit (line and hooks), 15 m of paracord, an emergency blanket, a rain jacket and two energy bars.
+
+Every day you will get a status report and a situation with four options (A-D). Pick exactly one. Some things happen automatically each night: you eat from your food stores, you drink, and if you have wood you keep a fire going (which also lets you boil water). Your body's condition is described in words, not numbers; read it carefully. Winter here is long and brutal (down to -40°C), and the lake freezes from about November to May.
+
+You also keep a short journal. Whatever you write in it is shown back to you every day, so use it for plans and things you need to remember.
+
+Reply in exactly this format:
+REASON: <one or two short sentences>
+CHOICE: <A, B, C or D>
+JOURNAL: <your full updated journal, at most 60 words>

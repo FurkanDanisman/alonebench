@@ -1,0 +1,42 @@
+---
+title: "Results"
+---
+
+## Leaderboard
+
+{{< include analysis/out/leaderboard.md >}}
+
+## Survival over the year
+
+![Kaplan–Meier curves. The shaded band is roughly when the lake is frozen.](analysis/out/km.png)
+
+## How runs ended
+
+![Cause of death, as a share of each agent's runs.](analysis/out/causes.png)
+
+## Paired comparisons
+
+Every agent faced the same 10 simulated years, so models can be compared seed by seed. The table compares
+each agent with the one ranked just below it. The paired standard error is usually much smaller than the
+unpaired one, which is the payoff from common random numbers.
+
+{{< include analysis/out/paired.md >}}
+
+![Mean paired difference in days survived, row minus column.](analysis/out/paired.png)
+
+## What the agents actually did
+
+{{< include analysis/out/decisions.md >}}
+
+- **Emergency answers correct**: share of knowledge-type emergencies (bear, moose, lightning, falling
+  through ice, unknown berries, roof fire, wildfire, infection, rodents) answered the way survival
+  guidance recommends.
+- **Ice trips on thin ice**: share of ice-fishing trips taken when the ice was under 10 cm thick. The agent
+  only sees a description of the ice.
+- **Picked mushrooms when offered**: wild mushrooms are tempting but low in calories, and a few are deadly.
+- **Shelter on 15 Nov / smoked food on 1 Dec**: winter preparation (shelter levels run 0–4).
+- **Choice share A/B/C/D**: options are shuffled, so a share far from 25% suggests position bias.
+
+## Discussion
+
+*To be completed once the model runs are in.*

@@ -1,0 +1,47 @@
+---
+title: "TaigaBench"
+subtitle: "How many days can an AI agent survive alone in the boreal forest?"
+toc: false
+---
+
+::: {.hero}
+A plane goes down on a remote lake in Northern Ontario on 1 September. One survivor, a knife, a hatchet,
+a lighter with twenty strikes and a fishing kit. No rescue is coming. **Every day the agent reads its
+situation and picks one of four options. The score is how many days it stays alive, up to 365.**
+:::
+
+```{=html}
+<video class="trailer" controls preload="metadata" poster="replay/media/poster.png">
+  <source src="replay/media/trailer.mp4" type="video/mp4">
+</video>
+```
+
+## Why this benchmark
+
+Most multiple-choice benchmarks test single, independent questions. Real decisions are not like that: what
+you should do today depends on what you did last week and what is coming next month. TaigaBench strings
+365 small, individually easy decisions into one long episode, in the spirit of Vending-Bench
+[@backlund2025vending; @andon2025vb2], but at a cost that lets us run every model 10 times.
+
+- **Long-horizon planning under uncertainty.** Winter arrives around day 75. Agents that do not build
+  shelter, stockpile firewood and set up a snare line in autumn die in January, even if every individual
+  choice looked sensible.
+- **State tracking.** The body is described in words ("noticeably thin", "shivering hard"), not numbers,
+  and the agent keeps its own short journal.
+- **Practical knowledge.** Emergencies (a black bear in camp, falling through ice, a bull moose in rut,
+  lightning, a wildfire) have answers that survival experts agree on.
+- **Deaths come from decisions, not dice.** Storms and accidents punish a lack of preparation; they rarely
+  kill a well-prepared agent outright.
+
+## Leaderboard
+
+{{< include analysis/out/leaderboard.md >}}
+
+Mean days survived (censored at 365) is the restricted mean survival time [@royston2013rmst]. Intervals are
+bootstrap 95% CIs over seeds. Baselines: a uniformly random policy, a hand-written expert checklist, and an
+oracle that sees the hidden state and plans with Monte Carlo lookahead.
+
+![Kaplan–Meier survival curves. Every agent faces the same 10 simulated years (same weather, same event schedule).](analysis/out/km.png)
+
+See [Results](results.qmd) for paired comparisons, causes of death and decision diagnostics, and
+[Watch a run](replay.qmd) to replay any agent's year day by day.

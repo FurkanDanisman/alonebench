@@ -9,8 +9,17 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.29.0",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "tabulate>=0.10.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.12.11,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "imageio-ffmpeg>=0.8.2",
+    "playwright>=1.65.3",
+]

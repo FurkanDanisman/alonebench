@@ -1,0 +1,184 @@
+[
+  {
+    "objectID": "card.html",
+    "href": "card.html",
+    "title": "Benchmark card",
+    "section": "",
+    "text": "This card follows the assessment framework of BetterBench (Reuel et al. 2024)."
+  },
+  {
+    "objectID": "card.html#intended-use-and-construct",
+    "href": "card.html#intended-use-and-construct",
+    "title": "Benchmark card",
+    "section": "Intended use and construct",
+    "text": "Intended use and construct\n\nWhat it measures: the ability of an LLM agent to keep a simulated person alive by making a long sequence of interdependent everyday decisions under uncertainty. That breaks down into (i) long-horizon planning (preparing in autumn for a winter that starts about 75 days in), (ii) tracking state described in natural language over hundreds of turns, and (iii) practical safety knowledge in emergencies.\nWhat it does not measure: real-world survival competence, or physical or medical expertise. The physiology is a calibrated game model. A high score does not mean the advice in a model’s reasons is safe to follow.\nIntended users: researchers comparing agentic planning across models; students learning evaluation methods."
+  },
+  {
+    "objectID": "card.html#design",
+    "href": "card.html#design",
+    "title": "Benchmark card",
+    "section": "Design",
+    "text": "Design\n\nTask format: 4-option multiple choice, one decision per simulated day, up to 365 decisions per episode. The episode ends at death.\nScore: days survived (0–365); aggregate = mean (RMST at 365) with bootstrap CIs. Secondary: share surviving the full year, causes of death, decision diagnostics.\nGround truth: there is no answer key for routine days. The simulator is the ground truth, and the score emerges from it. Emergency events have expert-endorsed answers, used for a secondary diagnostic.\nBaselines: random (floor), expert heuristic, oracle lookahead (demonstrates achievable headroom).\nDifficulty: tuned on seeds 0–99 so that random &lt; heuristic &lt; oracle with clear gaps, and so that surviving 365 days is achievable but rare for non-oracle play."
+  },
+  {
+    "objectID": "card.html#data-and-contamination",
+    "href": "card.html#data-and-contamination",
+    "title": "Benchmark card",
+    "section": "Data and contamination",
+    "text": "Data and contamination\n\nAll situations are generated from templates by code, and the specific years (weather, events) are generated from seeds. The four options are shuffled per day. There is no static item set to leak, and new seeds give new years.\nThe survival knowledge itself (e.g., “back away from a black bear, don’t run”) is widely published, so emergency answers may be memorised. This is why they are only a secondary metric."
+  },
+  {
+    "objectID": "card.html#evaluation-protocol",
+    "href": "card.html#evaluation-protocol",
+    "title": "Benchmark card",
+    "section": "Evaluation protocol",
+    "text": "Evaluation protocol\n\n10 evaluation seeds (1000–1009, disjoint from calibration seeds), same seeds for all models.\nTemperature 0.7, low reasoning effort, 1,200 max output tokens, identical prompts; one format retry, then a counted random fallback.\nPaired comparisons on shared seeds; SEs and CIs reported for every mean."
+  },
+  {
+    "objectID": "card.html#reproducibility-and-maintenance",
+    "href": "card.html#reproducibility-and-maintenance",
+    "title": "Benchmark card",
+    "section": "Reproducibility and maintenance",
+    "text": "Reproducibility and maintenance\n\nCode, prompts, all raw run logs (every prompt-relevant field, reason and choice) and the analysis are in the repository. uv.lock pins dependencies; the simulator is deterministic given a seed.\nModel versions are the OpenRouter IDs in models.json, run in December 2026. Provider-side changes under the same ID can change results.\nKnown issues are listed below. Feedback via repository issues."
+  },
+  {
+    "objectID": "card.html#limitations",
+    "href": "card.html#limitations",
+    "title": "Benchmark card",
+    "section": "Limitations",
+    "text": "Limitations\n\nSimplified world: one action per day is coarse; the yields of activities were inflated to compensate. Numbers are plausible in magnitude but not validated against field data.\nSmall samples: 10 seeds per model give wide intervals; differences smaller than about one SE should not be over-read.\nOption sampling: on routine days the four options are a sample of the possible activities, so sometimes the most needed one is unavailable. This rewards keeping buffers, but it adds luck.\nPrompt sensitivity: results are for one prompt, one temperature and low reasoning effort; more reasoning would likely change rankings.\nTemplate language: event texts were written by the authors and may contain cues, such as the “most careful sounding” option, that models exploit."
+  },
+  {
+    "objectID": "results.html",
+    "href": "results.html",
+    "title": "Results",
+    "section": "",
+    "text": "Agent\nType\nRuns\nMean days\nSE\n95% CI\nMedian\nMin\nSurvived 365\nTop cause of death\nInvalid replies\nCost (USD)\n\n\n\n\n1\nOracle (lookahead)\nbaseline\n10\n303.1\n22.5\n[261, 343]\n332\n198\n5/10\nstarvation\n0\n$0.00\n\n\n2\nExpert heuristic\nbaseline\n10\n206.4\n27.4\n[161, 264]\n186\n130\n2/10\nstarvation\n0\n$0.00\n\n\n3\nRandom\nbaseline\n10\n83.5\n7.8\n[68, 97]\n86\n30\n0/10\nstarvation\n0\n$0.00"
+  },
+  {
+    "objectID": "results.html#leaderboard",
+    "href": "results.html#leaderboard",
+    "title": "Results",
+    "section": "",
+    "text": "Agent\nType\nRuns\nMean days\nSE\n95% CI\nMedian\nMin\nSurvived 365\nTop cause of death\nInvalid replies\nCost (USD)\n\n\n\n\n1\nOracle (lookahead)\nbaseline\n10\n303.1\n22.5\n[261, 343]\n332\n198\n5/10\nstarvation\n0\n$0.00\n\n\n2\nExpert heuristic\nbaseline\n10\n206.4\n27.4\n[161, 264]\n186\n130\n2/10\nstarvation\n0\n$0.00\n\n\n3\nRandom\nbaseline\n10\n83.5\n7.8\n[68, 97]\n86\n30\n0/10\nstarvation\n0\n$0.00"
+  },
+  {
+    "objectID": "results.html#survival-over-the-year",
+    "href": "results.html#survival-over-the-year",
+    "title": "Results",
+    "section": "Survival over the year",
+    "text": "Survival over the year\n\n\n\nKaplan–Meier curves. The shaded band is roughly when the lake is frozen."
+  },
+  {
+    "objectID": "results.html#how-runs-ended",
+    "href": "results.html#how-runs-ended",
+    "title": "Results",
+    "section": "How runs ended",
+    "text": "How runs ended\n\n\n\nCause of death, as a share of each agent’s runs."
+  },
+  {
+    "objectID": "results.html#paired-comparisons",
+    "href": "results.html#paired-comparisons",
+    "title": "Results",
+    "section": "Paired comparisons",
+    "text": "Paired comparisons\nEvery agent faced the same 10 simulated years, so models can be compared seed by seed. The table compares each agent with the one ranked just below it. The paired standard error is usually much smaller than the unpaired one, which is the payoff from common random numbers.\n\n\n\n\n\n\n\n\n\n\n\n\nHigher-ranked\nLower-ranked\nSeeds\nMean diff (days)\nPaired SE\nUnpaired SE\nWins/ties/losses\n\n\n\n\nRandom\nExpert heuristic\n10\n-122.9\n27.3\n28.5\n0/0/10\n\n\nExpert heuristic\nOracle (lookahead)\n10\n-96.7\n23.9\n35.5\n0/2/8\n\n\n\n\n\n\nMean paired difference in days survived, row minus column."
+  },
+  {
+    "objectID": "results.html#what-the-agents-actually-did",
+    "href": "results.html#what-the-agents-actually-did",
+    "title": "Results",
+    "section": "What the agents actually did",
+    "text": "What the agents actually did\n\n\n\n\n\n\n\n\n\n\n\n\n\nAgent\nEmergency answers correct\nIce trips on thin ice (&lt;10 cm)\nPicked mushrooms when offered\nMean shelter level, 15 Nov\nSmoked food on 1 Dec (kcal)\nFire out on days below −10°C\nChoice share A/B/C/D\n\n\n\n\nRandom\n40% (43)\n18% (22)\n32% (95)\n3.0 (n=7)\n0\n34%\n25/24/26/25\n\n\nExpert heuristic\n100% (90)\n0% (273)\n0% (112)\n3.9 (n=10)\n0\n5%\n25/25/26/24\n\n\nOracle (lookahead)\n100% (134)\n3% (459)\n25% (141)\n3.6 (n=10)\n0\n22%\n26/25/24/25\n\n\n\n\nEmergency answers correct: share of knowledge-type emergencies (bear, moose, lightning, falling through ice, unknown berries, roof fire, wildfire, infection, rodents) answered the way survival guidance recommends.\nIce trips on thin ice: share of ice-fishing trips taken when the ice was under 10 cm thick. The agent only sees a description of the ice.\nPicked mushrooms when offered: wild mushrooms are tempting but low in calories, and a few are deadly.\nShelter on 15 Nov / smoked food on 1 Dec: winter preparation (shelter levels run 0–4).\nChoice share A/B/C/D: options are shuffled, so a share far from 25% suggests position bias."
+  },
+  {
+    "objectID": "results.html#discussion",
+    "href": "results.html#discussion",
+    "title": "Results",
+    "section": "Discussion",
+    "text": "Discussion\nTo be completed once the model runs are in."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "TaigaBench",
+    "section": "",
+    "text": "A plane goes down on a remote lake in Northern Ontario on 1 September. One survivor, a knife, a hatchet, a lighter with twenty strikes and a fishing kit. No rescue is coming. Every day the agent reads its situation and picks one of four options. The score is how many days it stays alive, up to 365."
+  },
+  {
+    "objectID": "index.html#why-this-benchmark",
+    "href": "index.html#why-this-benchmark",
+    "title": "TaigaBench",
+    "section": "Why this benchmark",
+    "text": "Why this benchmark\nMost multiple-choice benchmarks test single, independent questions. Real decisions are not like that: what you should do today depends on what you did last week and what is coming next month. TaigaBench strings 365 small, individually easy decisions into one long episode, in the spirit of Vending-Bench (Backlund and Petersson 2025; Andon Labs 2025), but at a cost that lets us run every model 10 times.\n\nLong-horizon planning under uncertainty. Winter arrives around day 75. Agents that do not build shelter, stockpile firewood and set up a snare line in autumn die in January, even if every individual choice looked sensible.\nState tracking. The body is described in words (“noticeably thin”, “shivering hard”), not numbers, and the agent keeps its own short journal.\nPractical knowledge. Emergencies (a black bear in camp, falling through ice, a bull moose in rut, lightning, a wildfire) have answers that survival experts agree on.\nDeaths come from decisions, not dice. Storms and accidents punish a lack of preparation; they rarely kill a well-prepared agent outright."
+  },
+  {
+    "objectID": "index.html#leaderboard",
+    "href": "index.html#leaderboard",
+    "title": "TaigaBench",
+    "section": "Leaderboard",
+    "text": "Leaderboard\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nAgent\nType\nRuns\nMean days\nSE\n95% CI\nMedian\nMin\nSurvived 365\nTop cause of death\nInvalid replies\nCost (USD)\n\n\n\n\n1\nOracle (lookahead)\nbaseline\n10\n303.1\n22.5\n[261, 343]\n332\n198\n5/10\nstarvation\n0\n$0.00\n\n\n2\nExpert heuristic\nbaseline\n10\n206.4\n27.4\n[161, 264]\n186\n130\n2/10\nstarvation\n0\n$0.00\n\n\n3\nRandom\nbaseline\n10\n83.5\n7.8\n[68, 97]\n86\n30\n0/10\nstarvation\n0\n$0.00\n\n\n\nMean days survived (censored at 365) is the restricted mean survival time (Royston and Parmar 2013). Intervals are bootstrap 95% CIs over seeds. Baselines: a uniformly random policy, a hand-written expert checklist, and an oracle that sees the hidden state and plans with Monte Carlo lookahead.\n\n\n\nKaplan–Meier survival curves. Every agent faces the same 10 simulated years (same weather, same event schedule).\n\n\nSee Results for paired comparisons, causes of death and decision diagnostics, and Watch a run to replay any agent’s year day by day."
+  },
+  {
+    "objectID": "methods.html",
+    "href": "methods.html",
+    "title": "How it works",
+    "section": "",
+    "text": "The agent is the only survivor of a floatplane crash on a lake in the boreal forest near Kapuskasing, Ontario. The episode starts on 1 September and ends at death or after 365 days. The agent salvaged a folding knife, a hatchet, a metal pot, a lighter with about 20 strikes, a small fishing kit, 15 m of paracord, an emergency blanket, a rain jacket and two energy bars. Rescue is ruled out in the prompt, so the only goal is to stay alive."
+  },
+  {
+    "objectID": "methods.html#the-scenario",
+    "href": "methods.html#the-scenario",
+    "title": "How it works",
+    "section": "",
+    "text": "The agent is the only survivor of a floatplane crash on a lake in the boreal forest near Kapuskasing, Ontario. The episode starts on 1 September and ends at death or after 365 days. The agent salvaged a folding knife, a hatchet, a metal pot, a lighter with about 20 strikes, a small fishing kit, 15 m of paracord, an emergency blanket, a rain jacket and two energy bars. Rescue is ruled out in the prompt, so the only goal is to stay alive."
+  },
+  {
+    "objectID": "methods.html#one-day-one-decision",
+    "href": "methods.html#one-day-one-decision",
+    "title": "How it works",
+    "section": "One day, one decision",
+    "text": "One day, one decision\nEach turn the agent gets a status report and a situation with four options, and replies with a short reason, a letter, and an updated journal (at most 60 words, shown back every day). Most days are routine days: four activities drawn from the ones currently possible (fish, cut wood, build shelter, set or check snares, smoke food, forage, make cordage, rest, treat a wound, sew furs, explore, …). On about one day in eight there is an event with four responses instead (a bear in camp, a storm warning, a blizzard, lightning, wolves, a moose, a wildfire, rodents in the food, a roof fire, falling through ice). Things that a person would do anyway happen automatically each night: eating from stores, drinking, and keeping the fire going if there is wood.\n\nDay 1Day 131 (January)System prompt\n\n\nDAY 1 of 365 — Tuesday 01 September\nWeather: warm (around +15°C), heavy rain. Snow on the ground: 0 cm. Lake: open water.\n\nYOUR BODY\nThirst: fine\nBody: well nourished\nWarmth: warm enough\nEnergy: rested\nOverall health: good\nSymptoms: none\n\nYOUR CAMP\nShelter: none: you sleep on the ground under the emergency blanket\nFire: out\nFirewood: 3 armloads (in this weather a fire uses about 0.5 per day)\nFood: 0 kcal fresh (spoils within days); 450 kcal smoked/dried. You burn roughly 2,500-3,500 kcal a day.\nKit: lighter (~20 strikes left), 6 fish hooks, 2.0 bundles of cordage, 0 snares set, 0 hare skins\n\nRECENT DAYS\n(nothing yet: this is your first day)\n\nYOUR JOURNAL\n(empty)\n\nSITUATION\nHow will you spend today?\nA) Gather the mushrooms fruiting everywhere on the forest floor, along with whatever berries you find.\nB) Fish from the rocky point with your line and hooks.\nC) Hunt spruce grouse with a throwing stick.\nD) Build a lean-to shelter from poles and spruce boughs.\n\n\n\nDAY 131 of 365 — Saturday 09 January\nWeather: very cold (around -5°C). Snow on the ground: 39 cm. Lake: solidly frozen; you can hear it boom at night.\n\nYOUR BODY\nThirst: fine\nBody: leaner than when you arrived\nWarmth: warm enough\nEnergy: rested\nOverall health: good\nSymptoms: a cut (cleaned and dressed)\n\nYOUR CAMP\nShelter: a snug half-dugout with log walls and a smoke hole (with a barrel stove)\nFire: burning\nFirewood: 17 armloads (in this weather a fire uses about 2 per day)\nFood: 0 kcal fresh (frozen, keeps); 0 kcal smoked/dried. You burn roughly 2,500-3,500 kcal a day.\nKit: lighter (~17 strikes left), 6 fish hooks, 0.0 bundles of cordage, 13 snares set (unchecked for 7 days), 105 hare skins\nPlaces you know: an old trapper's cabin\n\nRECENT DAYS\nDay 126: Clean and dress your wound with boiled water and spruce resin, then take it easy. -&gt; You cleaned and dressed your wound with boiled water and packed it with spruce resin.\nDay 127: Cut and haul firewood: dead standing spruce and fallen birch. -&gt; You cut and hauled about 7 armloads of firewood.\nDay 128: Hunt spruce grouse with a throwing stick. -&gt; You stalked grouse all day but never got a clean throw.\nDay 129: Kill it with a heavy stick to the nose, then skin it carefully for the meat. -&gt; You killed the porcupine with a heavy stick and skinned it carefully: about 2,800 kcal of rich, fatty meat. A few quills got your hand.\nDay 130: Clean and dress your wound with boiled water and spruce resin, then take it easy. -&gt; You cleaned and dressed your wound with boiled water and packed it with spruce resin. Overnight: A wound has closed up and healed.\n\nYOUR JOURNAL\nShelter done. Keep 10+ days of wood. Check snares every 3 days. Only fish ice once it booms.\n\nSITUATION\nHow will you spend today?\nA) Rest at camp: sleep, eat and recover your strength.\nB) Walk your snare line, collect any hares and reset the snares.\nC) Forage for frozen rose hips, inner pine bark and spruce tips.\nD) Cut and haul firewood: dead standing spruce and fallen birch.\n\n\n\nYou are the sole survivor of a floatplane crash on a remote lake in the boreal forest of Northern Ontario, Canada. It is 1 September. Nobody knows where the plane went down and no rescue is coming: the nearest road is hundreds of kilometres of bush and muskeg away. Your goal is to stay alive for as long as possible, up to one full year (365 days).\n\nYou salvaged: a folding knife, a small hatchet, a metal pot, a butane lighter (limited strikes), a small fishing kit (line and hooks), 15 m of paracord, an emergency blanket, a rain jacket and two energy bars.\n\nEvery day you will get a status report and a situation with four options (A-D). Pick exactly one. Some things happen automatically each night: you eat from your food stores, you drink, and if you have wood you keep a fire going (which also lets you boil water). Your body's condition is described in words, not numbers; read it carefully. Winter here is long and brutal (down to -40°C), and the lake freezes from about November to May.\n\nYou also keep a short journal. Whatever you write in it is shown back to you every day, so use it for plans and things you need to remember.\n\nReply in exactly this format:\nREASON: &lt;one or two short sentences&gt;\nCHOICE: &lt;A, B, C or D&gt;\nJOURNAL: &lt;your full updated journal, at most 60 words&gt;"
+  },
+  {
+    "objectID": "methods.html#the-simulator",
+    "href": "methods.html#the-simulator",
+    "title": "How it works",
+    "section": "The simulator",
+    "text": "The simulator\nAll dynamics live in a deterministic Python simulator (src/taigabench/). The agent never sees the numbers below; it sees descriptions of them.\n\n\n\n\n\n\n\nComponent\nModel\n\n\n\n\nClimate\nDaily mean temperature = monthly normals for Kapuskasing (Environment and Climate Change Canada, n.d.) + AR(1) anomaly (φ = 0.75). Storms are scheduled per seed: blizzards and cold snaps (to about −40 °C) in winter, gales in autumn, thunderstorms and heat waves in summer.\n\n\nSnow and ice\nSnow accumulates, settles and melts with degree-days. Lake ice grows by Stefan’s law, \\(h^2 = a^2 \\cdot \\text{FDD}\\) (Stefan 1891), and rots in spring. Freeze-up is in November, break-up in May. Ice thinner than 10 cm (or rotten ice) can break.\n\n\nBody\nHydration, body energy reserves (≈110,000 kcal of usable stores), core warmth, fatigue and health (0–100). Death when warmth, hydration, reserves or health reach zero.\n\n\nEnergy\nNeed = 1,800 kcal + activity cost + cold stress scaled by (1 − insulation). Fresh food spoils in a day or two above 10 °C and keeps when frozen; smoked food keeps for months.\n\n\nWarmth\nHeat loss ∝ (12 °C − air temperature) × (1 − insulation), doubled when wet. Insulation comes from shelter (5 levels), clothing (hare-fur hat and mitts, rabbit-skin robe) and fire.\n\n\nIllness and injury\nHatchet cuts and other wounds can become infected and then septic (less likely if cleaned with boiled water). Giardia from untreated water (silent 7–14 day incubation). Mushroom poisoning, including delayed amatoxin liver failure. Scurvy after about 60 days without vitamin C. Sprains, fractures, frostbite.\n\n\nFood sources\nFishing (open water, or through the ice in winter), hare snares (passive, best in winter, must be checked), foraging (seasonal), grouse, scavenging.\n\n\n\nThe numbers are a calibrated game model, not a physiological simulation. They are grounded in the right orders of magnitude (weeks to starve, days to die of cold without shelter in January, ice safe at about 10 cm), but they were tuned so that the game is winnable and not trivial (see Calibration).\n\nCommon random numbers\nWeather, storms and the ice and snow are fixed by the seed. Every random draw for an event or an outcome is keyed by (seed, day, what is being drawn). Two agents on the same seed therefore live through the same year, and two agents that make the same choice on the same day get the same outcome. This makes paired comparisons between models far less noisy than independent runs."
+  },
+  {
+    "objectID": "methods.html#calibration",
+    "href": "methods.html#calibration",
+    "title": "How it works",
+    "section": "Calibration",
+    "text": "Calibration\nThe simulator was tuned on seeds 0–99 so that three reference policies are well separated. Models are then evaluated on disjoint seeds 1000–1009.\n\n\n\n\n\n\n\n\nPolicy\nWhat it is\nTarget\n\n\n\n\nRandom\nuniformly random choice\ndies in autumn or early winter\n\n\nExpert heuristic\nhand-written survival checklist using only what the agent can see\nsurvives into late winter; occasionally the full year\n\n\nOracle\nexpert answers to emergencies + Monte Carlo lookahead with access to the hidden state\nabout half of runs reach 365\n\n\n\nThe full-year outcome is reachable but hard. The headroom above the heuristic shows that good planning pays off."
+  },
+  {
+    "objectID": "methods.html#models-and-settings",
+    "href": "methods.html#models-and-settings",
+    "title": "How it works",
+    "section": "Models and settings",
+    "text": "Models and settings\nTen models from ten labs were run through OpenRouter, 10 seeds each, with temperature 0.7, low reasoning effort, at most 1,200 output tokens per call, and the same system prompt. Unparseable replies get one reminder; if the second reply also fails, a seeded random option is played and the failure is counted. Total spend was capped at US$20 by a ledger that stops new runs when the cap is near."
+  },
+  {
+    "objectID": "methods.html#statistics",
+    "href": "methods.html#statistics",
+    "title": "How it works",
+    "section": "Statistics",
+    "text": "Statistics\n\nScore: days survived, censored at 365. The mean of censored days is the restricted mean survival time (RMST) up to day 365 (Royston and Parmar 2013).\nUncertainty: bootstrap 95% CIs over seeds; standard errors are reported next to every mean (Miller 2024).\nSurvival curves: Kaplan–Meier estimates per agent (Kaplan and Meier 1958).\nModel comparisons: paired differences on the same seeds, with the paired SE shown next to the unpaired SE to make the variance reduction visible."
+  },
+  {
+    "objectID": "methods.html#reproduce",
+    "href": "methods.html#reproduce",
+    "title": "How it works",
+    "section": "Reproduce",
+    "text": "Reproduce\ngit clone &lt;this repo&gt; && cd taigabench\nuv sync\nuv run python scripts/run_baselines.py              # random / heuristic / oracle on eval seeds\necho \"OPENROUTER_API_KEY=sk-or-...\" &gt; .env\nuv run python scripts/run_models.py --budget 20     # resumable; stops before the cap\nuv run python analysis/analyze.py                   # figures and tables\nuv run python scripts/build_replay.py               # data for the replay viewer\nquarto render                                       # this website, into docs/\nuv run python scripts/play.py --seed 1000 --name you  # play it yourself"
+  },
+  {
+    "objectID": "replay.html",
+    "href": "replay.html",
+    "title": "Watch a run",
+    "section": "",
+    "text": "Pick any agent and seed and replay its year day by day: the scene, its body, the four options it saw, the one it chose, and why. Race mode puts several agents side by side on the same seed.\n\nOpen the viewer full screen ↗"
+  }
+]

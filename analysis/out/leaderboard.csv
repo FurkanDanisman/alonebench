@@ -1,0 +1,4 @@
+,Agent,Type,Runs,Mean days,SE,95% CI,Median,Min,Survived 365,Top cause of death,Invalid replies,Cost (USD)
+1,Oracle (lookahead),baseline,10,303.1,22.529708781468475,"[261, 343]",331.5,198,5/10,starvation,0,0.0
+2,Expert heuristic,baseline,10,206.4,27.439711692686895,"[161, 264]",186.0,130,2/10,starvation,0,0.0
+3,Random,baseline,10,83.5,7.7992164848642185,"[68, 97]",85.5,30,0/10,starvation,0,0.0

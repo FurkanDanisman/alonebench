@@ -1,0 +1,5 @@
+|    | Agent              | Type     |   Runs |   Mean days |   SE | 95% CI     |   Median |   Min | Survived 365   | Top cause of death   |   Invalid replies | Cost (USD)   |
+|---:|:-------------------|:---------|-------:|------------:|-----:|:-----------|---------:|------:|:---------------|:---------------------|------------------:|:-------------|
+|  1 | Oracle (lookahead) | baseline |     10 |       303.1 | 22.5 | [261, 343] |      332 |   198 | 5/10           | starvation           |                 0 | $0.00        |
+|  2 | Expert heuristic   | baseline |     10 |       206.4 | 27.4 | [161, 264] |      186 |   130 | 2/10           | starvation           |                 0 | $0.00        |
+|  3 | Random             | baseline |     10 |        83.5 |  7.8 | [68, 97]   |       86 |    30 | 0/10           | starvation           |                 0 | $0.00        |

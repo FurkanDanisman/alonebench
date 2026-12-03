@@ -6,3 +6,6 @@ scratch/
 results/spend_ledger.jsonl
 _site/
 .quarto/
+
+/.quarto/
+**/*.quarto_ipynb
