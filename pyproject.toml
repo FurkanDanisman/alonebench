@@ -1,10 +1,10 @@
 [project]
 name = "alonebench"
 version = "0.1.0"
-description = "Add your description here"
+description = "AloneBench: how many days can an AI agent survive alone in the boreal forest?"
 readme = "README.md"
 authors = [
-    { name = "FurkanDanisman", email = "furkandanisman@gmail.com" }
+    { name = "Furkan Danisman" }
 ]
 requires-python = ">=3.12"
 dependencies = [
