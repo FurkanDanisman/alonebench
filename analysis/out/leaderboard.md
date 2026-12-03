@@ -13,6 +13,7 @@
 | 11 | Gemini 3.1 Flash-Lite | llm      |      5 |       104   | 22.5 | [81, 149]  |       81 |    80 | 0/5            | starvation           |                 0 | $0.31        |
 | 12 | DeepSeek V4.1 Flash   | llm      |      5 |       103.2 |  6.5 | [92, 114]  |      104 |    84 | 0/5            | starvation           |                 3 | $0.53        |
 | 13 | Qwen3.8 Flash         | llm      |      5 |       102.8 |  6.8 | [91, 114]  |      102 |    81 | 0/5            | starvation           |                 1 | $0.42        |
-| 14 | GLM-5.3               | llm      |      5 |       101.4 | 10.3 | [84, 119]  |       96 |    78 | 0/5            | starvation           |                 0 | $0.47        |
-| 15 | Llama 4 Maverick      | llm      |      5 |       101   |  6.1 | [91, 111]  |      102 |    83 | 0/5            | starvation           |                 0 | $0.18        |
-| 16 | Random                | baseline |      5 |        70.6 | 11.5 | [49, 89]   |       73 |    30 | 0/5            | starvation           |                 0 | $0.00        |
+| 14 | Mistral Large         | llm      |      5 |       102   |  8.2 | [89, 117]  |       97 |    81 | 0/5            | starvation           |                 0 | $0.41        |
+| 15 | GLM-5.3               | llm      |      5 |       101.4 | 10.3 | [84, 119]  |       96 |    78 | 0/5            | starvation           |                 0 | $0.47        |
+| 16 | Llama 4 Maverick      | llm      |      5 |       101   |  6.1 | [91, 111]  |      102 |    83 | 0/5            | starvation           |                 0 | $0.18        |
+| 17 | Random                | baseline |      5 |        70.6 | 11.5 | [49, 89]   |       73 |    30 | 0/5            | starvation           |                 0 | $0.00        |

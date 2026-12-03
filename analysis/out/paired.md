@@ -10,7 +10,8 @@
 | Claude Haiku 5.5      | Gemini 3.1 Flash-Lite |       5 |                2.6 |        27.7 |          23.5 | 4/0/1              |
 | Gemini 3.1 Flash-Lite | DeepSeek V4.1 Flash   |       5 |                0.8 |        23.3 |          23.4 | 1/0/4              |
 | DeepSeek V4.1 Flash   | Qwen3.8 Flash         |       5 |                0.4 |         7.9 |           9.4 | 3/0/2              |
-| Qwen3.8 Flash         | GLM-5.3               |       5 |                1.4 |         8.1 |          12.3 | 3/0/2              |
+| Qwen3.8 Flash         | Mistral Large         |       5 |                0.8 |         9.3 |          10.6 | 3/1/1              |
+| Mistral Large         | GLM-5.3               |       5 |                0.6 |         8.2 |          13.2 | 4/0/1              |
 | GLM-5.3               | Llama 4 Maverick      |       5 |                0.4 |        12.4 |          12   | 2/0/3              |
 | Llama 4 Maverick      | Random                |       5 |               30.4 |        12.6 |          13   | 5/0/0              |
 | Random                | Expert heuristic      |       5 |             -168.8 |        44.1 |          53.3 | 0/0/5              |

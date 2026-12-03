@@ -11,7 +11,7 @@ from a deterministic, seeded simulator, so every model lives through the same fi
 
 ## Results in one paragraph
 
-Thirteen models were run five times each through OpenRouter. None survived a full year. The best, gpt-oss-120b,
+Fourteen models were run five times each through OpenRouter. None survived a full year. The best, gpt-oss-120b,
 survived 144 days on average (95% bootstrap interval 119–177); most models averaged 100–120 days, closer to a
 random policy (71) than to an expert checklist (239) or a lookahead oracle (278). The models answer emergencies
 correctly 93–100% of the time but do not prepare for winter: almost every death is starvation or hypothermia in

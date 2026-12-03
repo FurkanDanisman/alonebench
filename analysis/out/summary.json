@@ -1,8 +1,8 @@
 {
-  "n_runs": 80,
-  "n_llm_runs": 65,
-  "n_models": 13,
-  "total_cost": 4.3406961404999995,
+  "n_runs": 85,
+  "n_llm_runs": 70,
+  "n_models": 14,
+  "total_cost": 4.746736740500001,
   "seeds": [
     1000,
     1001,
