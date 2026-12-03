@@ -62,7 +62,7 @@
   }
 
   // ---------- page ----------
-  fetch("data.json")
+  fetch(`data.json?v=${Date.now()}`)
     .then((r) => r.json())
     .then(render)
     .catch((e) => console.error("could not load data.json", e));
