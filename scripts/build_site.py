@@ -150,6 +150,17 @@ def example_prompts():
     return {"system": SYSTEM_PROMPT, "day1": day1, "winter": winter}
 
 
+def _clean(x):
+    """Replace NaN/inf (e.g. a CI from a single run) with null so the JSON stays valid."""
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_clean(v) for v in x]
+    return x
+
+
 def main():
     df, turns = load_runs()
     rows = agent_rows(df, turns)
@@ -168,7 +179,7 @@ def main():
     shutil.copytree(ROOT / "site", DOCS)
     if (ROOT / "replay").exists():
         shutil.copytree(ROOT / "replay", DOCS / "replay")
-    (DOCS / "data.json").write_text(json.dumps(data))
+    (DOCS / "data.json").write_text(json.dumps(_clean(data), allow_nan=False))
     (DOCS / ".nojekyll").write_text("")
     print(f"Built docs/ with {len(rows)} agents, {len(df)} runs.")
 
